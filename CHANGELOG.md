@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.39.1] - 2026-12-03
+
+### Changed
+
+- The seasonal costumes on avatars are redrawn with light, shade and more detail: a buckled witch hat, cat ears, ridged horns and a bat at Halloween, a patterned beanie and earmuffs in winter, a Santa hat, antlers with holly and an elf hat at Christmas.
+
 ## [0.39.0] - 2026-11-26
 
 ### Changed
