@@ -2,6 +2,14 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.40.0] - 2026-12-03
+
+### Changed
+
+- Chatango emoticons are drawn by Nightango, in its own style, in place of your system's emoji: in messages, in the quote of a reply, in Chats and in the emoticon picker. Copying a message gives the shortcut back.
+- A shortcut typed in a group, :) or ;) for example, shows as its emoticon when it stands alone between two spaces. A Premium emoticon shows only on a message sent with Premium, as in BetterChatango.
+- The striped emoticon shows with its colors, in messages and in the picker.
+
 ## [0.39.1] - 2026-12-03
 
 ### Changed
