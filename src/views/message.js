@@ -50,7 +50,21 @@ function channelColorOf(m) {
 }
 
 /**
- * Names the background a group message row shows, null without one: neighbour rows with the same background join into one block.
+ * Returns the fill of a member's message background, null without one: the color of their style or Premium background, and its image when media may load.
+ * @param {string} author Member name.
+ * @param {Object} ms Styles computed by memberStyles.
+ * @param {Object} safety Safety settings.
+ */
+function memberFill(author, ms, safety) {
+  var image = ms.image && safety.embedImages && !safety.proxyMedia ? ms.image : null;
+  if (!ms.row && !image) return null;
+  // The key holds what the fill draws: two messages from one member with different backgrounds stay apart.
+  var key = ['member', author, ms.row ? ms.row.background : '', image ? [image.src, image.opacity, image.position, image.tile].join(' ') : ''].join('|');
+  return { key: key, style: ms.row, image: image ? h(MessageBgImage, image) : null };
+}
+
+/**
+ * Returns the fill a group message row sits in, null without one: neighbour rows with the same fill share one background.
  * @param {Object} m Group message.
  * @param {string} me Signed-in user.
  * @param {Object} u Author in the state.
@@ -58,56 +72,62 @@ function channelColorOf(m) {
  * @param {string} theme Resolved theme.
  */
 function groupRowFill(m, me, u, prefs, theme) {
-  // A mention on a channel keeps the channel's band: it joins the channel's block.
-  if (channelColorOf(m)) return 'chan:' + m.channel;
-  if (m.author !== me && mentionsMe(me, m.text)) return 'mention';
-  var ms = memberStyles(u, prefs.styles, theme, false, m.bg ? u.msgBg : null);
-  return ms.row || ms.image && prefs.safety.embedImages && !prefs.safety.proxyMedia ? 'member:' + m.author : null;
+  var chanColor = channelColorOf(m);
+  // A mention on a channel stays in the channel's fill: MessageRow lights the row itself.
+  if (chanColor) return { key: 'chan:' + m.channel, className: 'chan-fill', style: { '--chan': chanColor } };
+  if (m.author !== me && mentionsMe(me, m.text)) return { key: 'mention', mention: true };
+  return memberFill(m.author, memberStyles(u, prefs.styles, theme, false, m.bg ? u.msgBg : null), prefs.safety);
 }
 
 /**
- * Names the background a private message row shows, null without one.
+ * Returns the fill a private message row sits in, null without one.
  * @param {Object} m Private message.
  * @param {Object} u Author in the state.
  * @param {Object} prefs Preferences.
  * @param {string} theme Resolved theme.
  */
 function dmRowFill(m, u, prefs, theme) {
-  return memberStyles(u, prefs.styles, theme, false).row ? 'member:' + m.from : null;
+  return memberFill(m.from, memberStyles(u, prefs.styles, theme, false), prefs.safety);
 }
 
 /**
- * Marks a row joined to the previous one when both show the same background, and returns the row as a list item.
- * @param {?Object} last List item of the previous row, null when something else sits between them.
+ * Adds a message row to the items of a log, in the run of the previous row when both have the same fill.
+ * @param {Array} items Items of the log: elements, and runs of row props with their fill.
+ * @param {?Object} last Run of the previous row, null when something else sits between them.
  * @param {Object} props Props of the row.
- * @param {?string} fill Background of the row, as returned by groupRowFill or dmRowFill.
+ * @param {?Object} fill Fill of the row, from groupRowFill or dmRowFill.
+ * @returns {Object} Run of the row.
  */
-function joinRow(last, props, fill) {
-  if (last && fill && last.fill === fill) { props.joinPrev = true; last.row.joinNext = true; }
-  return { row: props, fill: fill };
+function addRow(items, last, props, fill) {
+  if (last && fill && last.fill && last.fill.key === fill.key) { last.rows.push(props); return last; }
+  var run = { fill: fill, rows: [props] };
+  items.push(run);
+  return run;
 }
 
 /**
- * Style and classes of a row whose background continues into its neighbours': the joined sides lose their rounded corners,
- * and the gap above a new author becomes padding so that the background has no break.
- * @param {{joinPrev: boolean, joinNext: boolean, continued: boolean}} p Joins and follow-up of the row.
- * @param {boolean} compact Compact density, whose rows have no gap.
- * @param {?Object} style Row style.
+ * Renders the items of a log built by addRow, each run of rows with a fill inside one MessageFill.
+ * @param {Array} items Items of the log.
+ * @param {Function} Row Row component.
+ * @param {boolean} compact Compact density.
  */
-function joinedRow(p, compact, style) {
-  var gap = p.joinPrev && !p.continued && !compact ? { marginTop: 0, paddingTop: 12 } : null;
-  return { className: cx(p.joinPrev && 'msg-join-prev', p.joinNext && 'msg-join-next'), style: gap ? Object.assign({}, style, gap) : style };
+function renderRows(items, Row, compact) {
+  return items.map(function (it) {
+    if (!it.rows) return it;
+    var rows = it.rows.map(function (props) { return h(Row, props); }), f = it.fill;
+    // Keyed by its first row: a new message joins the fill without mounting the rows again.
+    return f ? h(T.MessageFill, { key: 'f' + it.rows[0].key, compact: compact, mention: f.mention, className: f.className, style: f.style, image: f.image }, rows) : rows[0];
+  });
 }
 
 /**
  * Group message row with its toolbar and its action menu.
  * It reads the state only through its props: a change that leaves them alone, a presence for example, does not render it again.
  * @param {{m: Object, shown: string, gid: string, me: string, prefs: Object, theme: string, style: Object, unstyled: boolean, ignored: boolean, msgBg: (Object|null|undefined), avatarV: (number|undefined),
- *   role: ?string, staff: boolean, canBan: boolean, seeIps: boolean, original: ?Object, continued: boolean, joinPrev: boolean, joinNext: boolean, highlight: boolean,
+ *   role: ?string, staff: boolean, canBan: boolean, seeIps: boolean, original: ?Object, continued: boolean, highlight: boolean,
  *   onReply: Function, onQuote: Function, onEdit: Function, onMention: Function, onJump: Function}} p Message, author's name as they spell it, group, signed-in user, preferences,
  *   resolved theme, author's style, hidden style, ignore and message background (undefined while unread), version of the author's picture, author's role, whether the user is staff,
- *   ban right on the author and IP right, loaded original of a reply, follow-up of the previous message from the same author, background joined to the previous and next rows,
- *   highlight, and actions.
+ *   ban right on the author and IP right, loaded original of a reply, follow-up of the previous message from the same author, highlight, and actions.
  */
 var MessageRow = React.memo(function MessageRow(p) {
   var app = useAppApi(), prefs = p.prefs, m = p.m, me = p.me, gid = p.gid;
@@ -115,10 +135,8 @@ var MessageRow = React.memo(function MessageRow(p) {
   var mention = m.author !== me && mentionsMe(me, m.text);
   var chanColor = channelColorOf(m);
   var ms = memberStyles({ style: p.style, unstyled: p.unstyled }, prefs.styles, p.theme, mention || !!chanColor, m.bg ? p.msgBg : null), nameStyle = ms.name, textStyle = ms.text;
-  var joined = joinedRow(p, prefs.density === 'compact', ms.row), rowStyle = joined.style;
   var bgUnknown = p.msgBg === undefined;
   useEffect(function () { if (m.bg && prefs.styles.backgrounds && !p.unstyled && bgUnknown) app.actions.loadMsgBg(m.author); }, [m.bg, prefs.styles.backgrounds, p.unstyled, bgUnknown]);
-  var bgImage = ms.image && prefs.safety.embedImages && !prefs.safety.proxyMedia ? h(MessageBgImage, ms.image) : null;
   // Chatango lets only staff delete and ban, from a message received from the server.
   var canDelete = p.staff;
   var canBan = p.canBan && (!LIVE || !!m.unid);
@@ -149,7 +167,6 @@ var MessageRow = React.memo(function MessageRow(p) {
     ? h('p', { className: 'tc-msg-text deleted' }, m.deleted.by === m.author ? 'Message deleted' : 'Message deleted by ' + m.deleted.by)
     : h(MessageContent, { m: m, style: textStyle, plain: ms.plain, gid: gid });
   var chan = chanColor ? h('span', { className: 'chan' }, h('i', { style: { background: chanColor } }), CHANNELS[m.channel].label + ' channel') : null;
-  if (chanColor) rowStyle = Object.assign({ '--chan': chanColor }, rowStyle);
   var original = p.original;
   var reply = original ? { author: h(Person, { name: original.author, gid: gid, size: 16 }), text: previewNodes(original), onJump: function () { p.onJump(original); } }
     : m.replyTo ? { text: 'Original message not loaded' } : null;
@@ -157,9 +174,9 @@ var MessageRow = React.memo(function MessageRow(p) {
     ? h('button', { type: 'button', className: 'tc-msg-author namebtn namebtn-mention', title: 'Mention ' + p.shown, style: nameStyle, onClick: function () { p.onMention(handle); } }, p.shown)
     : authorName(p.shown, nameStyle);
   return h(T.Message, {
-    compact: prefs.density === 'compact', continued: p.continued, mention: mention, time: fmtTime(m.ts, prefs.h24),
+    compact: prefs.density === 'compact', continued: p.continued, time: fmtTime(m.ts, prefs.h24),
     avatar: h(Person, { name: m.author, gid: gid, avatarOnly: true }), author: authorBtn, meta: h(Frag, null, roleBadge(p.role), developerBadge(m.author), chan), reply: reply, actions: actions,
-    msgId: m.id, highlight: p.highlight, className: cx(menuOpen && 'menu-open', chanColor && 'chan-msg', joined.className), style: rowStyle, background: bgImage
+    msgId: m.id, highlight: p.highlight, className: cx(menuOpen && 'menu-open', chanColor && mention && 'chan-mention')
   }, body);
 });
 

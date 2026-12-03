@@ -1,0 +1,32 @@
+<!-- @dsCard group="Chat" height=300 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MessageFill, preview</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:14px;line-height:1.45}.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.col{display:flex;flex-direction:column;gap:12px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var T = window.Torch, h = React.createElement;
+function Demo() {
+  var stars = 'radial-gradient(circle at 20% 30%, var(--accent-soft) 0 6px, transparent 7px), radial-gradient(circle at 70% 60%, var(--accent-soft) 0 10px, transparent 11px)';
+  return h('div', { className: 'col', style: { paddingTop: 16 } },
+    h('div', null,
+      h(T.MessageFill, { mention: true },
+        h(T.Message, { author: 'nightowl', avatar: h(T.Avatar, { name: 'nightowl' }), time: '12:48' }, '@orrin the theme you exported imports cleanly now.'),
+        h(T.Message, { time: '12:48', continued: true }, '@orrin the fonts too.')),
+      h(T.MessageFill, { style: { background: 'var(--subtle)' }, image: h('div', { style: { backgroundImage: stars } }) },
+        h(T.Message, { author: 'halcyon', avatar: h(T.Avatar, { name: 'halcyon' }), time: '12:51' }, 'One background for both messages.'),
+        h(T.Message, { time: '12:51', continued: true }, 'The picture spans them instead of repeating.'))),
+    h('div', null,
+      h(T.MessageFill, { compact: true, mention: true },
+        h(T.Message, { compact: true, author: 'nightowl', time: '12:48' }, '@orrin the theme you exported imports cleanly now.'),
+        h(T.Message, { compact: true, author: 'nightowl', time: '12:48' }, '@orrin the fonts too.'))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1215,24 +1215,27 @@ const MOD = 64 | 16384 | 128 | 256 | 65536;
     click(row(title)); await until(() => row(title).checked !== was);
     click(byText('.tc-nav', 'Back to chat')); await until(() => !!$('.log'));
   };
+  const bgFill = txt => { const p = $$('.log .tc-msg-text').find(x => x.textContent === txt); return p && p.closest('.tc-msg-fill'); };
   const bgLook = txt => {
-    const p = $$('.log .tc-msg-text').find(x => x.textContent === txt), r = p && p.closest('article'), layer = r && r.querySelector('.tc-msg-bg > *');
-    return r ? [r.style.backgroundColor, layer ? [layer.style.backgroundImage, layer.style.opacity, layer.style.backgroundPosition, layer.style.backgroundRepeat] : null] : null;
+    const p = $$('.log .tc-msg-text').find(x => x.textContent === txt), f = bgFill(txt), layer = f && f.querySelector('.tc-msg-fill-image > *');
+    return p ? [f ? f.style.backgroundColor : '', layer ? [layer.style.backgroundImage, layer.style.opacity, layer.style.backgroundPosition, layer.style.backgroundRepeat] : null] : null;
   };
+  // Two messages in a row from the same member share one fill: the image spans both instead of repeating.
+  const rosaFill = () => { const f = bgFill('Rosa first'); return !!f && f === bgFill('Rosa again') && f.querySelectorAll('.tc-msg-fill-image').length === 1 && f.querySelectorAll('article').length === 2; };
   const askedOff = ['rosa', 'trap', 'pale', 'plain'].map(bgAsked), ROSA = 'rgb(253, 243, 233)';
   await toggle('Appearance', 'Message backgrounds');
   await until(() => (bgLook('Rosa first') || [])[0] === ROSA);
   const blockedBg = BG_TEXTS.slice(0, 4).map(bgLook);
   await toggle('Safety', 'Block external media until you click');
   await until(() => !!(bgLook('Pale says hi') || [])[1]);
-  const shownBg = BG_TEXTS.map(bgLook), askedBg = ['rosa', 'trap', 'pale', 'plain', 'nobg'].map(bgAsked).concat(fetches.filter(x => /visitor\/msgbg/.test(x.url)).length), leaked = /evil\.test|onload/.test($('.log').innerHTML);
+  const shownBg = BG_TEXTS.map(bgLook), oneFill = rosaFill(), askedBg = ['rosa', 'trap', 'pale', 'plain', 'nobg'].map(bgAsked).concat(fetches.filter(x => /visitor\/msgbg/.test(x.url)).length), leaked = /evil\.test|onload/.test($('.log').innerHTML);
   await toggle('Safety', 'Block external media until you click');
   await toggle('Appearance', 'Message backgrounds');
   const bgImg = (n, opacity, position, repeat) => ['url("https://ust.chatango.com/' + n + '/msgbg.jpg")', opacity, position, repeat];
   step('premium message backgrounds', JSON.stringify(askedOff) === '[0,0,0,0]'
     && JSON.stringify(blockedBg) === JSON.stringify([[ROSA, null], [ROSA, null], ['', null], ['', null]])
     && JSON.stringify(shownBg) === JSON.stringify([[ROSA, bgImg('rosa', '0.4', 'right bottom', 'no-repeat')], [ROSA, bgImg('rosa', '0.4', 'right bottom', 'no-repeat')], ['', bgImg('trap', '1', 'left top', 'repeat')], ['', bgImg('pale', '0', 'left top', 'no-repeat')], ['', null], ['', null], ['', null]])
-    && JSON.stringify(askedBg) === '[1,1,1,1,0,0]' && !leaked, { askedOff, blockedBg, shownBg, askedBg, leaked });
+    && oneFill && JSON.stringify(askedBg) === '[1,1,1,1,0,0]' && !leaked, { askedOff, blockedBg, shownBg, oneFill, askedBg, leaked });
 
   /* Media typed as text: YouTube without a duplicate of its tag, link hidden behind its media, video and audio created only on click, http loaded as https, other extensions as links, failed player turned back into a link */
   const MEDIA_LINKS = ['https://youtu.be/dQw4w9WgXcQ', 'https://x.test/clip.MP4?t=3', 'https://x.test/song.mp3#end', 'http://x.test/old.webm', 'https://x.test/old.wmv', 'https://www.youtube.com/watch?v=jNQXAC9IVRw'];
