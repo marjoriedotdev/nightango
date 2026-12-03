@@ -255,7 +255,6 @@
   }
 
   function Message(props) {
-    var mention = props.mention && 'tc-msg-mention';
     var body = typeof props.children === 'string' ? h('p', { className: 'tc-msg-text' }, renderText(props.children)) : props.children;
     var author = typeof props.author === 'string' ? h('span', { className: 'tc-msg-author' }, props.author) : props.author;
     var time = h('time', { className: 'tc-msg-time' }, props.time);
@@ -266,26 +265,32 @@
       props.reply.onJump
         ? h('button', { type: 'button', className: 'tc-msg-reply-text tc-msg-reply-jump', title: 'Go to the original message', onClick: props.reply.onJump }, props.reply.text)
         : h('span', { className: 'tc-msg-reply-text' }, props.reply.text)) : null;
-    // Background as an inline style: it must win over the member background, which is inline too.
+    // Background as an inline style: it must win over the row rules of a MessageFill and of the app.
     var highlight = props.highlight ? { background: 'var(--selected)' } : null;
-    var bg = props.background && !highlight ? h('div', { className: 'tc-msg-bg', 'aria-hidden': 'true' }, props.background) : null;
-    function row(base, style) { return { className: cx(base, mention, bg && 'tc-msg-layered', props.className), style: Object.assign({}, style, props.style, highlight), 'data-msg-id': props.msgId }; }
+    function row(base, style) { return { className: cx(base, props.className), style: Object.assign({}, style, props.style, highlight), 'data-msg-id': props.msgId }; }
     if (props.compact) {
       // 8em basis: on a narrow screen the text wraps to the next line instead of squeezing next to the role and the channel.
       return h('article', row('cmsg'),
-        bg, time, author, props.meta, h('div', { style: { flex: '1 1 8em', minWidth: 0 } }, reply, body), actions);
+        time, author, props.meta, h('div', { style: { flex: '1 1 8em', minWidth: 0 } }, reply, body), actions);
     }
     if (props.continued) {
       return h('article', row('tc-msg tc-msg-cont'),
-        bg, h('span', { className: 'tc-msg-gutter' }, props.time), h('div', { className: 'tc-msg-body' }, body), actions);
+        h('span', { className: 'tc-msg-gutter' }, props.time), h('div', { className: 'tc-msg-body' }, body), actions);
     }
-    return h('article', row('tc-msg', Object.assign({ marginTop: 6 }, reply ? { flexDirection: 'column' } : null)),
-      bg, reply,
+    return h('article', row('tc-msg', reply ? { flexDirection: 'column' } : null),
+      reply,
       // Full row width as in a continued message: right-to-left text ends at the same edge in every row.
       h('div', { style: { display: 'flex', flex: 1, gap: 12, minWidth: 0 } },
         props.avatar,
         h('div', { className: 'tc-msg-body' }, h('div', { className: 'tc-msg-head' }, author, props.meta, time), body)),
       actions);
+  }
+
+  function MessageFill(props) {
+    var image = props.image ? h('div', { className: 'tc-msg-fill-image', 'aria-hidden': 'true' }, props.image) : null;
+    // The image comes after the rows: the first row stays :first-child, which hands its top margin to the fill.
+    return h('div', { className: cx('tc-msg-fill', props.compact && 'tc-msg-fill-compact', props.mention && 'tc-msg-fill-mention', props.className), style: props.style },
+      props.children, image);
   }
 
   // Reference new moon of 6 January 2000 at 18:14 UTC and mean synodic month: a few hours off at most.
@@ -484,7 +489,7 @@
   var api = {
     Icon: Icon, Button: Button, IconButton: IconButton, TextField: TextField, Toolbar: Toolbar, Switch: Switch, Checkbox: Checkbox,
     SegmentedControl: SegmentedControl, Badge: Badge, CountBadge: CountBadge, Avatar: Avatar, NavItem: NavItem,
-    Message: Message, DayDivider: DayDivider, Banner: Banner, SettingsSection: SettingsSection, SettingRow: SettingRow,
+    Message: Message, MessageFill: MessageFill, DayDivider: DayDivider, Banner: Banner, SettingsSection: SettingsSection, SettingRow: SettingRow,
     SaveBar: SaveBar, Composer: Composer, Skeleton: Skeleton, Spinner: Spinner, Moon: Moon,
     avatarColor: avatarColor, moonPhase: moonPhase, moonNames: MOON_NAMES.slice(), iconNames: Object.keys(ICONS)
   };

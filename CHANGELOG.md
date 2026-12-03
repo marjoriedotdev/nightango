@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.40.1] - 2026-12-03
+
+### Fixed
+
+- When a member sends several messages in a row with a Premium message background, its image spans the messages instead of repeating in each one.
+
 ## [0.40.0] - 2026-12-03
 
 ### Changed

@@ -148,9 +148,8 @@ Sizes:
 - \`compact\`: the Compact density. Time first, then the author, \`meta\` and the body on one line, no avatar. On a narrow screen, what does not fit wraps to a second line. It wins over \`continued\`.
 - \`author\` as text renders as \`tc-msg-author\`. Pass an element for a styled or clickable name.
 - \`actions\` fills the hover toolbar with icon buttons at size 28. Leave it out when nothing can be done, such as a deleted message.
-- \`mention\` tints a message that names the viewer. \`className\` and \`style\` go on the row, for states and member backgrounds.
-- \`msgId\` lands on the row as \`data-msg-id\`, so the app can find the message in the log. \`highlight\` gives the row the \`selected\` background, above a member background, for the message the reader just jumped to. The background fades in and out in 150ms.
-- \`background\` is drawn behind the whole row and under its text, such as a member's message background image. An image keeps its natural size, placed with \`object-position\` and clipped to the row. \`highlight\` hides it.
+- \`className\` and \`style\` go on the row, for states. A background shared with the neighbour rows, such as a mention or a member background, goes on a \`MessageFill\` around them.
+- \`msgId\` lands on the row as \`data-msg-id\`, so the app can find the message in the log. \`highlight\` gives the row the \`selected\` background, above its fill, for the message the reader just jumped to. The background fades in and out in 150ms.
 
 - Members' Chatango fonts and colors are not applied here; see Appearance in the brand book.`,
     `  var actions = h(React.Fragment, null, h(T.IconButton, { icon: 'reply', label: 'Reply', size: 28, iconSize: 16 }), h(T.IconButton, { icon: 'more', label: 'More actions', size: 28, iconSize: 16 }));
@@ -160,12 +159,32 @@ Sizes:
       h(T.Message, { author: 'sable', avatar: h(T.Avatar, { name: 'sable' }), meta: h(T.Badge, { icon: 'shield' }, 'Mod'), time: '12:42', actions: actions }, parent),
       h(T.Message, { time: '12:42', continued: true, actions: actions }, 'Reconnecting twice usually sticks.'),
       h(T.Message, { author: 'quill', avatar: h(T.Avatar, { name: 'quill' }), time: '12:44', reply: { author: 'sable', avatar: h(T.Avatar, { name: 'sable', size: 16 }), text: parent, onJump: function () {} } }, 'Confirmed, the second reconnect held.'),
-      h(T.Message, { author: 'nightowl', avatar: h(T.Avatar, { name: 'nightowl' }), time: '12:48', mention: true }, '@orrin the theme you exported imports cleanly now.'),
       h(T.Message, { author: 'kestrel', avatar: h(T.Avatar, { name: 'kestrel' }), time: '12:50', highlight: true }, 'Back online on s12.')),
     h('div', null,
       h(T.Message, { compact: true, author: 'sable', meta: h(T.Badge, { icon: 'shield' }, 'Mod'), time: '12:42', actions: actions }, parent),
-      h(T.Message, { compact: true, author: 'quill', time: '12:44', reply: { author: 'sable', avatar: h(T.Avatar, { name: 'sable', size: 16 }), text: parent } }, 'Confirmed, the second reconnect held.'),
-      h(T.Message, { compact: true, author: 'nightowl', time: '12:48', mention: true }, '@orrin the theme you exported imports cleanly now.')));`],
+      h(T.Message, { compact: true, author: 'quill', time: '12:44', reply: { author: 'sable', avatar: h(T.Avatar, { name: 'sable', size: 16 }), text: parent } }, 'Confirmed, the second reconnect held.')));`],
+  ['MessageFill', 'Chat', 300,
+    'One background behind neighbour message rows: a mention, a channel or a member background spans the rows as a single block.',
+    `Wrap every row that shows a background in a fill, alone or with the neighbour rows that show the same one. The rows inside give up their side margins, their hover and their own background, so the fill reads as one block from its first row to its last.
+
+- \`mention\` gives the fill the mention light, for messages that name the viewer.
+- \`style\` sets a background color or custom properties, \`className\` an app background such as a channel tint.
+- \`image\` is drawn once behind all the rows and under their text, such as a member's message background image. It is clipped to the fill, so it spans the rows instead of repeating in each one.
+- \`compact\` gives the fill the smaller corners of compact rows.
+- A row's \`highlight\` stays above the fill.`,
+    `  var stars = 'radial-gradient(circle at 20% 30%, var(--accent-soft) 0 6px, transparent 7px), radial-gradient(circle at 70% 60%, var(--accent-soft) 0 10px, transparent 11px)';
+  return h('div', { className: 'col', style: { paddingTop: 16 } },
+    h('div', null,
+      h(T.MessageFill, { mention: true },
+        h(T.Message, { author: 'nightowl', avatar: h(T.Avatar, { name: 'nightowl' }), time: '12:48' }, '@orrin the theme you exported imports cleanly now.'),
+        h(T.Message, { time: '12:48', continued: true }, '@orrin the fonts too.')),
+      h(T.MessageFill, { style: { background: 'var(--subtle)' }, image: h('div', { style: { backgroundImage: stars } }) },
+        h(T.Message, { author: 'halcyon', avatar: h(T.Avatar, { name: 'halcyon' }), time: '12:51' }, 'One background for both messages.'),
+        h(T.Message, { time: '12:51', continued: true }, 'The picture spans them instead of repeating.'))),
+    h('div', null,
+      h(T.MessageFill, { compact: true, mention: true },
+        h(T.Message, { compact: true, author: 'nightowl', time: '12:48' }, '@orrin the theme you exported imports cleanly now.'),
+        h(T.Message, { compact: true, author: 'nightowl', time: '12:48' }, '@orrin the fonts too.'))));`],
   ['DayDivider', 'Chat', 56,
     'A centered date label between two hairlines in the chat log, with the moon of that night.',
     `Children are Today, Yesterday or a short date (Mon 12 Oct). Place one before the first message of each day.
