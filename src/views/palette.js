@@ -6,9 +6,9 @@ function Palette(p) {
   var entries = [];
   Object.keys(s.groups).forEach(function (k) {
     var g = s.groups[k];
-    if (g.joined) entries.push({ group: 'Groups', label: '#' + k, hint: g.mentions ? '@' + g.mentions.toLocaleString('en-US') : g.unread ? g.unread.toLocaleString('en-US') + ' new' : '', icon: 'hash', beside: { view: 'group', id: k }, run: function () { app.nav({ view: 'group', id: k }); } });
+    if (g.joined) entries.push({ group: 'Groups', label: '#' + k, hint: g.mentions ? '@' + g.mentions.toLocaleString('en-US') : g.unread ? g.unread.toLocaleString('en-US') + ' new' : '', avatar: h(T.Avatar, { name: k, square: true, size: 20, color: g.accent || undefined, style: g.accent ? { color: onAccentOf(g.accent) } : undefined }), beside: { view: 'group', id: k }, run: function () { app.nav({ view: 'group', id: k }); } });
   });
-  listedDms(s).forEach(function (n) { entries.push({ group: 'People', label: shownName(s, n), hint: statusLabel(userOf(s, n).status), icon: 'message', beside: { view: 'dm', id: n }, run: function () { app.actions.openDm(n); } }); });
+  listedDms(s).forEach(function (n) { var u = userOf(s, n); entries.push({ group: 'People', label: shownName(s, n), hint: statusLabel(u.status), avatar: h(T.Avatar, { name: n, size: 20, status: u.status, ring: 'var(--raised)' }), beside: { view: 'dm', id: n }, run: function () { app.actions.openDm(n); } }); });
   SETTINGS_NAV.forEach(function (sec) {
     sec.items.forEach(function (it) { entries.push({ group: 'Settings', label: it[1], hint: 'Settings', icon: 'sliders', run: function () { app.nav({ view: 'settings', page: it[0] }); } }); });
   });
@@ -39,7 +39,7 @@ function Palette(p) {
         return h(Frag, { key: e.group + e.label },
           head,
           h('button', { type: 'button', id: 'pal-' + i, role: 'option', 'aria-selected': String(i === cur), className: 'pal-item', tabIndex: -1, onMouseEnter: function () { setSel(i); }, onClick: function (ev) { run(e, ev.shiftKey); } },
-            h(T.Icon, { name: e.icon, size: 16 }), h('span', null, e.label), e.hint ? h('span', { className: 'muted' }, e.hint) : null));
+            e.avatar || h(T.Icon, { name: e.icon, size: 16 }), h('span', null, e.label), e.hint ? h('span', { className: 'muted' }, e.hint) : null));
       }) : h('p', { className: 'pal-empty' }, 'Nothing matches ' + q + '.')),
     wide ? h('p', { className: 'pal-hint' }, h('kbd', { className: 'kbd' }, 'Shift Enter'), ' opens a group or a person side by side.') : null);
 }
