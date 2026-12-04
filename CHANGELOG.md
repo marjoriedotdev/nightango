@@ -2,6 +2,27 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.42.0] - 2026-12-04
+
+### Changed
+
+- The interface is rebuilt on a graphite canvas: the navigation and the members are rails on it, and the conversation sits on one sheet between them.
+- The sky is now light at the top of the window: two glows that follow the hour, one behind the moon and one above the members.
+- Everything is more compact: rows, message avatars and buttons are 32px, headers are 48px, and the composer holds on one row, with its buttons under the text in a narrow column.
+- Titles, names and the word Nightango are set in Geist. Section labels read Favorites, Staff, Online, without capitals.
+- The current group, conversation and settings page are marked with a neutral highlight in place of moonlight.
+- Secondary buttons are outlined. Menus, toasts and the message toolbar are frosted, and a dialog blurs the page behind it.
+- Seasonal decorations and the New Year fireworks are redrawn for this layout: they stay behind the navigation, and the sky pulses with the fireworks.
+- Costumes show on avatars from 32px up: messages, conversation rows and profiles. The member list no longer shows them.
+- Halloween and Christmas tint the interface more lightly.
+- In the profile beside a private conversation, a Premium background shows as a rounded card.
+- Search or jump to (Ctrl K) shows the icon of each group and the picture of each person, with their presence.
+- Search or jump to lists your friends under Friends, and under People the open conversations with anyone else.
+
+### Removed
+
+- The Instrument Serif font, which makes the script about 23 KB lighter.
+
 ## [0.41.0] - 2026-12-04
 
 ### Added

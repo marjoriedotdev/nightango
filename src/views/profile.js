@@ -129,7 +129,7 @@ function ProfileSummary(p) {
     p.guest ? null : h('div', { className: 'profile-full' }, h(T.Button, { size: 'sm', variant: 'ghost', icon: 'id-card', onClick: function () { app.ui.openFullProfile(name); } }, 'Full profile')),
     p.guest || name === s.me ? null : h(MemberNote, { key: name, name: name }),
     common.length ? h('div', { className: 'kv' }, h('h3', null, 'Groups in common · ' + common.length),
-      common.map(function (c) { return h('button', { key: c, type: 'button', className: 'mrow common-row', onClick: function () { p.nav({ view: 'group', id: c }); } }, h(T.Avatar, { name: c, square: true, size: 22 }), h('span', { className: 'grow' }, c)); })) : null);
+      common.map(function (c) { return h('button', { key: c, type: 'button', className: 'mrow common-row', onClick: function () { p.nav({ view: 'group', id: c }); } }, h(T.Avatar, { name: c, square: true, size: 20 }), h('span', { className: 'grow' }, c)); })) : null);
 }
 
 /**
@@ -217,7 +217,7 @@ function ProfilePanel(p) {
   return h('aside', { className: 'col profile', 'aria-label': 'Profile of ' + shownName(app.state, name) },
     columnHeader('Profile'),
     h('div', { className: cx('scroll profile-sheet', mini && 'mini-skin'), style: mini ? miniSkin(mini) : null },
-      h(ProfileSummary, { name: name, gid: null, heading: 'h3', size: 72, ring: mini ? 'var(--raised)' : 'var(--panel)', skin: mini, nav: app.nav }),
+      h(ProfileSummary, { name: name, gid: null, heading: 'h3', size: 72, ring: mini ? 'var(--raised)' : 'var(--bg)', skin: mini, nav: app.nav }),
       h('div', { style: { padding: '12px 12px 16px', display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid var(--border)' } },
         actions.map(function (it) {
           return h('button', { key: it.id, type: 'button', className: 'mrow', disabled: it.disabled, 'aria-pressed': it.pressed == null ? undefined : String(it.pressed), style: it.danger ? { color: 'var(--danger)' } : null, onClick: it.onSelect },

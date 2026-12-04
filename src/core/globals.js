@@ -1,10 +1,10 @@
 var React = window.React, ReactDOM = window.ReactDOM, h = React.createElement;
 // In live mode, each member avatar gets its Chatango picture. Groups keep their initial: Chatango serves a "?" picture, not an error, when there is no icon.
-// In a season with costumes, member avatars from 24px up wear one.
+// In a season with costumes, member avatars from 32px up wear one: under it a costume is a smudge on a list row.
 var T = Object.assign({}, window.Torch, {
   Avatar: function (p) {
     var season = useContext(SeasonCtx);
-    var costume = season && COSTUMES[season] && !p.square && (p.size || 36) >= 24;
+    var costume = season && COSTUMES[season] && !p.square && (p.size || 32) >= 32;
     var extra = {};
     if (p.src === undefined) extra.src = p.square ? null : avatarSrc(p.name, p.size);
     if (costume) extra.decor = h(Costume, { season: season, name: p.name, color: p.color });

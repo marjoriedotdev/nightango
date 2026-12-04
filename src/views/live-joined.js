@@ -3,7 +3,7 @@ function GroupSection(p) {
   return h('section', { 'aria-labelledby': p.id, style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' } },
     h('h2', { id: p.id, className: 'tc-section-title' }, p.title),
     p.names.length ? h('div', { className: 'cards small' }, p.names.map(function (k) {
-      return h('article', { key: k, className: 'card row' }, h(T.Avatar, { name: k, square: true, size: 36 }),
+      return h('article', { key: k, className: 'card row' }, h(T.Avatar, { name: k, square: true }),
         h('span', { className: 'card-title' }, h('strong', { title: k }, k), h('span', null, s.groups[k].title)), h(GroupJoinButton, { group: s.groups[k] }));
     })) : h('p', { className: 'muted', style: { margin: 0 } }, p.empty));
 }

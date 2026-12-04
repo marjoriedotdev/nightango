@@ -92,4 +92,4 @@ Nightango is released under the [MIT License](LICENSE).
 
 BetterChatango is by Vissle, under the [MIT License](https://github.com/Vissle-Drissle/Torch-Client).
 
-Geist, Geist Mono and Instrument Serif are embedded under the SIL Open Font License 1.1 ([torchds/project/fonts/OFL.txt](torchds/project/fonts/OFL.txt)).
+Geist and Geist Mono are embedded under the SIL Open Font License 1.1 ([torchds/project/fonts/OFL.txt](torchds/project/fonts/OFL.txt)).

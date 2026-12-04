@@ -145,7 +145,7 @@ function themeRules(tokens, root, auto, light, dark) {
   const statics = [];
   for (const family of ['spacing', 'radius', 'size', 'motion']) for (const t of tokens[family].tokens) statics.push(`--${t.name}: ${t.value};`);
   for (const [key, stack] of Object.entries(tokens.type.families)) statics.push(`--font-${key}: ${stack};`);
-  for (const group of tokens.type.groups) for (const style of group.styles) statics.push(`--font-size-${style.name}: ${style.fontSize};`);
+  for (const group of tokens.type.groups) for (const style of group.styles) statics.push(`--font-size-${style.name}: ${style.fontSize}; --line-height-${style.name}: ${style.lineHeight};`);
   return `${root} { color-scheme: dark; ${ACCENT_DEFAULTS} ${statics.join(' ')} ${themeBlock(tokens, 'dark')} }\n` +
     `@media (prefers-color-scheme: light) { ${auto} { color-scheme: light; ${themeBlock(tokens, 'light')} } }\n` +
     `${light} { color-scheme: light; ${themeBlock(tokens, 'light')} }\n` +
@@ -175,6 +175,21 @@ function tokensCss(tokens) {
   return '/* Torch tokens, dark first: generated from the Torch design system */\n' +
     themeRules(tokens, ':root', ':root:not([data-theme="dark"])', ':root[data-theme="light"]', ':root[data-theme="dark"]') +
     seasonRules(tokens);
+}
+
+const SPACING_DECLARATION = /(?:^|[;{\s])((?:padding|margin)[a-z-]*|(?:row-|column-)?gap):([^;}]+)/g;
+
+/**
+ * Returns the first spacing declaration of a stylesheet that leaves the spacing scale.
+ * Padding, margin and gap take space tokens: only 0, a 1px hairline and negative offsets stay literal.
+ * @param {string} css Stylesheet written by hand.
+ * @returns {?string} The declaration or null.
+ */
+function offScaleSpacing(css) {
+  for (const [, prop, value] of css.matchAll(SPACING_DECLARATION)) {
+    if (/(?<![\w.-])(?!0px|1px)\d[\d.]*px/.test(value)) return `${prop}:${value}`;
+  }
+  return null;
 }
 
 /**
@@ -233,7 +248,7 @@ function skinCss(tokens, bundle, app) {
   const shadowTokens = SHADOW_SELECTORS.reduce((css, [from, to]) => css.replaceAll(from, () => to),
     tokens.replace(/:root\.(season-[\w-]+)([^\s{]*)/g, (_, season, rest) => `:host(.${season}${rest})`));
   const shadowApp = app
-    .replace('html,body{height:100%}', () => ':host{display:block;height:100%}')
+    .replace('html,body{height:100%;margin:0}', () => ':host{display:block;height:100%}')
     .replace('body{background:var(--bg)', () => '#app{height:100%;background:var(--bg)')
     .replaceAll('.reduce-motion ', () => ':host(.reduce-motion) ')
     .replaceAll('.underline-links ', () => ':host(.underline-links) ')
@@ -267,7 +282,7 @@ async function userscript(source, pack) {
     .replaceAll('/*APP*/', () => source.appJs));
   // Tampermonkey reads the header as is: it stays out of the transform.
   const header = /^[\s\S]*?\/\/ ==\/UserScript==\r?\n/.exec(source.loader)[0];
-  const notice = `/*\nFonts embedded in this script: Geist, Geist Mono and Instrument Serif.\n\n${source.fontsLicense}*/\n`;
+  const notice = `/*\nFonts embedded in this script: Geist and Geist Mono.\n\n${source.fontsLicense}*/\n`;
   return header + notice + await pack.js(source.loader.slice(header.length).replaceAll('/*PAGE*/', () => jsonString(page)));
 }
 
@@ -297,6 +312,7 @@ async function build() {
   const bundleJs = read('torchds', 'project', 'components', 'bundle.js');
   const bundleCss = read('torchds', 'project', 'components', 'bundle.css');
   const appCss = read('src', 'styles', 'app.css');
+  const loginRules = read('src', 'styles', 'login.css');
   const loader = read('src', 'loader', 'skin-loader.js');
   const version = /@version\s+(\S+)/.exec(loader)[1];
   const releaseNotes = parseChangelog(read('CHANGELOG.md'));
@@ -309,6 +325,10 @@ async function build() {
     sources + '\n})();\n';
   for (const [name, src] of [['bundle', bundleJs], ['app', appJs]]) {
     if (src.toLowerCase().includes('</script')) throw new Error(`${name} contains </script`);
+  }
+  for (const [name, sheet] of [['bundle.css', bundleCss], ['app.css', appCss], ['login.css', loginRules]]) {
+    const literal = offScaleSpacing(sheet);
+    if (literal) throw new Error(`${name} sets a spacing outside the scale: ${literal}. Use a --space token.`);
   }
   const css = tokensCss(tokens);
   const fontsCss = embeddedFontsCss();
@@ -339,7 +359,7 @@ ${appJs}
     journalJs: read('src', 'loader', 'skin-journal.js'),
     css: skinCss(css, bundleCss, appCss),
     fontsCss,
-    loginCss: loginCss(tokens, read('src', 'styles', 'login.css')),
+    loginCss: loginCss(tokens, loginRules),
     fontsLicense: read('torchds', 'project', 'fonts', 'OFL.txt'),
     bundleJs,
     appJs: appJs.replace(PROTOTYPE_CODE, '')

@@ -75,6 +75,8 @@ function useInbox(stateRef, update, toast, setNavOpen) {
    */
   var openSplit = useCallback(function (route) {
     var r0 = stateRef.current.route;
+    // A friend picked in the palette may have no conversation yet.
+    if (route.view === 'dm') update(function (d) { pmConversation(d, route.id); });
     if (sameConversation(r0, route) || !r0.id || (r0.view !== 'group' && r0.view !== 'dm')) { nav(route); return; }
     update(function (d) { d.split = opened(d, route); });
     if (route.view === 'dm') readPm(pmArchive.current, update, route.id);

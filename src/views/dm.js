@@ -325,6 +325,16 @@ function DmComposer(p) {
 var STATUS_ORDER = { online: 0, idle: 1, offline: 2 };
 function statusRank(st) { return st in STATUS_ORDER ? STATUS_ORDER[st] : 2; }
 /**
+ * Lists the friends by presence, the offline ones from the last seen, then by name.
+ * @param {Object} s Application state.
+ */
+function listedFriends(s) {
+  return Object.keys(s.users).filter(function (n) { return n !== s.me && s.users[n].friend; }).sort(function (x, y) {
+    var a = s.users[x], b = s.users[y], rank = statusRank(a.status);
+    return rank - statusRank(b.status) || (rank === STATUS_ORDER.offline ? (b.lastOn || 0) - (a.lastOn || 0) : 0) || x.localeCompare(y);
+  });
+}
+/**
  * Writes a member's presence with their last online time when it is known.
  * @param {Object} u Member in the state.
  */
@@ -396,7 +406,7 @@ function useProfiles(names) {
 function personRow(n, u, c, me, onClick, active, draft) {
   var last = c && c.messages[c.messages.length - 1];
   return h('button', { key: n, type: 'button', className: cx('conv', c && c.unread && 'unread'), 'aria-current': active ? 'page' : undefined, onClick: onClick },
-    h(T.Avatar, { name: n, size: 28, status: u.status, ring: 'var(--panel)' }),
+    h(T.Avatar, { name: n, status: u.status }),
     h('span', { className: 'conv-main conv-grid' },
       h('span', { className: 'conv-name' }, u.spelling || n), presenceSr(u.status),
       presenceSince(u) ? h(PresenceTime, { user: u }) : null,
@@ -529,10 +539,7 @@ function FriendsList(p) {
   var a = useState(''), name = a[0], setName = a[1];
   var b = useState(''), err = b[0], setErr = b[1];
   var request = useFriendRequest();
-  var friends = Object.keys(s.users).filter(function (n) { return n !== s.me && s.users[n].friend; }).sort(function (x, y) {
-    var a = s.users[x], b = s.users[y], rank = statusRank(a.status);
-    return rank - statusRank(b.status) || (rank === STATUS_ORDER.offline ? (b.lastOn || 0) - (a.lastOn || 0) : 0) || x.localeCompare(y);
-  });
+  var friends = listedFriends(s);
   var on = friends.filter(function (n) { return s.users[n].status !== 'offline'; });
   var off = friends.filter(function (n) { return s.users[n].status === 'offline'; });
   useProfiles(friends);
