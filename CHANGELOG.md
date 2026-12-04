@@ -2,31 +2,7 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
-## [0.42.0-beta.5] - 2026-12-04
-
-### Changed
-
-- In the profile beside a private conversation, a Premium background shows as a rounded card in place of a block from edge to edge.
-
-## [0.42.0-beta.4] - 2026-12-04
-
-### Changed
-
-- Search or jump to (Ctrl K) shows the icon of each group and the picture of each person, with their presence.
-
-## [0.42.0-beta.3] - 2026-12-04
-
-### Fixed
-
-- The composer shows its top edge again, and its focus ring goes all the way around.
-
-## [0.42.0-beta.2] - 2026-12-04
-
-### Fixed
-
-- The last message of a conversation is no longer dimmed by the fade above the composer.
-
-## [0.42.0-beta.1] - 2026-12-04
+## [0.42.0] - 2026-12-04
 
 ### Changed
 
@@ -39,6 +15,9 @@ Changes in Nightango that you can see, newest first. The format follows [Keep a 
 - Seasonal decorations and the New Year fireworks are redrawn for this layout: they stay behind the navigation, and the sky pulses with the fireworks.
 - Costumes show on avatars from 32px up: messages, conversation rows and profiles. The member list no longer shows them.
 - Halloween and Christmas tint the interface more lightly.
+- In the profile beside a private conversation, a Premium background shows as a rounded card.
+- Search or jump to (Ctrl K) shows the icon of each group and the picture of each person, with their presence.
+- Search or jump to lists your friends under Friends, and under People the open conversations with anyone else.
 
 ### Removed
 
