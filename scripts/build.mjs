@@ -233,7 +233,7 @@ function skinCss(tokens, bundle, app) {
   const shadowTokens = SHADOW_SELECTORS.reduce((css, [from, to]) => css.replaceAll(from, () => to),
     tokens.replace(/:root\.(season-[\w-]+)([^\s{]*)/g, (_, season, rest) => `:host(.${season}${rest})`));
   const shadowApp = app
-    .replace('html,body{height:100%}', () => ':host{display:block;height:100%}')
+    .replace('html,body{height:100%;margin:0}', () => ':host{display:block;height:100%}')
     .replace('body{background:var(--bg)', () => '#app{height:100%;background:var(--bg)')
     .replaceAll('.reduce-motion ', () => ':host(.reduce-motion) ')
     .replaceAll('.underline-links ', () => ':host(.underline-links) ')
