@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.42.0-beta.5] - 2026-12-04
+
+### Changed
+
+- In the profile beside a private conversation, a Premium background shows as a rounded card in place of a block from edge to edge.
+
 ## [0.42.0-beta.4] - 2026-12-04
 
 ### Changed
