@@ -8,7 +8,15 @@ function Palette(p) {
     var g = s.groups[k];
     if (g.joined) entries.push({ group: 'Groups', label: '#' + k, hint: g.mentions ? '@' + g.mentions.toLocaleString('en-US') : g.unread ? g.unread.toLocaleString('en-US') + ' new' : '', avatar: h(T.Avatar, { name: k, square: true, size: 20, color: g.accent || undefined, style: g.accent ? { color: onAccentOf(g.accent) } : undefined }), beside: { view: 'group', id: k }, run: function () { app.nav({ view: 'group', id: k }); } });
   });
-  listedDms(s).forEach(function (n) { var u = userOf(s, n); entries.push({ group: 'People', label: shownName(s, n), hint: statusLabel(u.status), avatar: h(T.Avatar, { name: n, size: 20, status: u.status, ring: 'var(--raised)' }), beside: { view: 'dm', id: n }, run: function () { app.actions.openDm(n); } }); });
+  function person(group) {
+    return function (n) {
+      var u = userOf(s, n);
+      entries.push({ group: group, label: shownName(s, n), hint: statusLabel(u.status), avatar: h(T.Avatar, { name: n, size: 20, status: u.status, ring: 'var(--raised)' }), beside: { view: 'dm', id: n }, run: function () { app.actions.openDm(n); } });
+    };
+  }
+  listedFriends(s).forEach(person('Friends'));
+  // A friend with an open conversation is listed once, as a friend.
+  listedDms(s).filter(function (n) { return !userOf(s, n).friend; }).forEach(person('People'));
   SETTINGS_NAV.forEach(function (sec) {
     sec.items.forEach(function (it) { entries.push({ group: 'Settings', label: it[1], hint: 'Settings', icon: 'sliders', run: function () { app.nav({ view: 'settings', page: it[0] }); } }); });
   });
