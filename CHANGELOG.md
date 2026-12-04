@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.42.0-beta.4] - 2026-12-04
+
+### Changed
+
+- Search or jump to (Ctrl K) shows the icon of each group and the picture of each person, with their presence.
+
 ## [0.42.0-beta.3] - 2026-12-04
 
 ### Fixed
