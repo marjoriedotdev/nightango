@@ -197,7 +197,7 @@ h1,h2,h3{text-wrap:balance}
 
 /* Message log in column-reverse: the scroll origin is at the bottom, scrollTop is 0 at the bottom and goes negative when scrolling up.
    History added at the top and images that load do not move the view, with no need to write scrollTop, which iOS ignores during momentum scrolling. */
-.log{flex:1;min-height:0;overflow-y:auto;padding:var(--space-1) 0 var(--space-2);position:relative;display:flex;flex-direction:column-reverse}
+.log{flex:1;min-height:0;overflow-y:auto;padding:var(--space-1) 0 var(--space-4);position:relative;display:flex;flex-direction:column-reverse}
 .log-inner{flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;min-height:100%}
 .ev{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) var(--space-5) var(--space-2) calc(var(--space-8) + var(--size-msg-avatar));color:var(--text-3);font-size:var(--font-size-caption);line-height:var(--line-height-caption);white-space:pre-line}
 /* Sentinel kept out of native scroll anchoring: taken as the anchor, it would drag the view to the top on every page and trigger loading again. */
@@ -252,8 +252,8 @@ h1,h2,h3{text-wrap:balance}
 .jump{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;display:inline-flex;align-items:center;gap:var(--space-1-5);height:var(--size-control-md);padding:0 var(--space-3);border:0;border-radius:var(--radius-full);background:var(--raised);color:var(--text);font-size:var(--font-size-control);line-height:var(--line-height-control);font-weight:500;box-shadow:var(--shadow-floating);cursor:pointer;animation:tc-fade-in var(--duration-base) var(--ease-out)}
 .limit-alert{flex:none;color:var(--warning)}
 .composer-wrap{flex:none;position:relative;padding:0 var(--space-4) var(--space-4);padding-bottom:max(var(--space-4),env(safe-area-inset-bottom,0px))}
-/* The log fades into the sheet above the composer. Kept clear of the scrollbar. */
-.composer-wrap::before{content:"";position:absolute;left:0;right:var(--space-2);bottom:100%;height:28px;pointer-events:none;background:linear-gradient(transparent,var(--bg))}
+/* The log fades into the sheet above the composer, over its bottom padding only: a taller fade dims the last message at rest. Kept clear of the scrollbar. */
+.composer-wrap::before{content:"";position:absolute;left:0;right:var(--space-2);bottom:100%;height:var(--space-4);pointer-events:none;background:linear-gradient(transparent,var(--bg))}
 .notice{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-3);border-radius:var(--radius-lg);background:var(--subtle);color:var(--text-2);font-size:var(--font-size-body-sm);line-height:var(--line-height-body-sm)}
 .notice .grow{min-width:200px}
 .searchbar{flex:none;display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) var(--space-4) 0}
