@@ -254,6 +254,8 @@ h1,h2,h3{text-wrap:balance}
 .composer-wrap{flex:none;position:relative;padding:0 var(--space-4) var(--space-4);padding-bottom:max(var(--space-4),env(safe-area-inset-bottom,0px))}
 /* The log fades into the sheet above the composer, over its bottom padding only: a taller fade dims the last message at rest. Kept clear of the scrollbar. */
 .composer-wrap::before{content:"";position:absolute;left:0;right:var(--space-2);bottom:100%;height:var(--space-4);pointer-events:none;background:linear-gradient(transparent,var(--bg))}
+/* Positioned, so the outline and focus ring of the composer paint over the fade. */
+.composer-wrap .tc-composer{position:relative}
 .notice{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-3);border-radius:var(--radius-lg);background:var(--subtle);color:var(--text-2);font-size:var(--font-size-body-sm);line-height:var(--line-height-body-sm)}
 .notice .grow{min-width:200px}
 .searchbar{flex:none;display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) var(--space-4) 0}
