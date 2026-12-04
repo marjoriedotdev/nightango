@@ -1222,7 +1222,7 @@ const MOD = 64 | 16384 | 128 | 256 | 65536;
   };
   // Two messages in a row from the same member share one fill: the image spans both instead of repeating.
   const rosaFill = () => { const f = bgFill('Rosa first'); return !!f && f === bgFill('Rosa again') && f.querySelectorAll('.tc-msg-fill-image').length === 1 && f.querySelectorAll('article').length === 2; };
-  const askedOff = ['rosa', 'trap', 'pale', 'plain'].map(bgAsked), ROSA = 'rgb(253, 243, 233)';
+  const askedOff = ['rosa', 'trap', 'pale', 'plain'].map(bgAsked), ROSA = 'rgb(255, 246, 237)';
   await toggle('Appearance', 'Message backgrounds');
   await until(() => (bgLook('Rosa first') || [])[0] === ROSA);
   const blockedBg = BG_TEXTS.slice(0, 4).map(bgLook);

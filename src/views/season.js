@@ -157,7 +157,7 @@ function Costume(p) {
 }
 
 /**
- * Decorations of the season in the sky band of the navigation.
+ * Decorations of the season beside the name, behind the navigation rail.
  * @param {{season: string, south: boolean}} p Season shown and whether the sky is seen from the southern hemisphere.
  */
 function SeasonSky(p) {
@@ -168,7 +168,7 @@ function SeasonSky(p) {
 }
 
 /**
- * Bats and a dead branch in the sky band of the navigation.
+ * Bats and a dead branch beside the name.
  */
 function HalloweenSky() {
   return h('span', { className: 'season-sky', 'aria-hidden': 'true' },
@@ -180,7 +180,7 @@ function HalloweenSky() {
 
 /**
  * Returns slow snowflakes above the name.
- * @param {Array<number>} lanes Lanes of the sky band where one falls, among 1 to 5.
+ * @param {Array<number>} lanes Lanes beside the name where one falls, among 1 to 5.
  */
 function snowflakes(lanes) {
   return lanes.map(function (i) {
@@ -189,7 +189,7 @@ function snowflakes(lanes) {
 }
 
 /**
- * Frost in the corner of the sky band and a few slow snowflakes above the name.
+ * Frost in the corner of the navigation rail and a few slow snowflakes beside the name.
  */
 function WinterSky() {
   return h('span', { className: 'season-sky', 'aria-hidden': 'true' },
@@ -199,7 +199,7 @@ function WinterSky() {
 }
 
 /**
- * A string of lights along the top of the sky band and a fir branch with a bauble in its corner.
+ * A string of lights along the top of the navigation rail and a fir branch with a bauble in its corner.
  * @param {{snow: boolean}} p Whether snowflakes fall, under the northern sky only.
  */
 function ChristmasSky(p) {
@@ -230,7 +230,7 @@ function SeasonStar() {
 }
 
 /**
- * A garland of small hearts in the corner of the sky band and a few hearts rising above the name.
+ * A garland of small hearts in the corner of the navigation rail and a few hearts rising beside the name.
  */
 function ValentineSky() {
   return h('span', { className: 'season-sky', 'aria-hidden': 'true' },
@@ -261,13 +261,12 @@ function SeasonWeb() {
 
 // -- New Year -----------------------------------------------------------------
 
-// Bursts as [left, top, radius in px, delay in s]: in the sky, on the gutters around the panels, on the band, above the name.
+// Bursts as [left, top, radius in px, delay in s]: in the two lights of the sky, right of the name and at the top of the far rail, and around the moon.
 var SKY_BURSTS = [
-  ['calc(var(--size-sidebar) + 15px)', '6%', 46, 0], ['calc(100% - var(--size-members) - 15px)', '12%', 52, -1.1],
-  ['4px', '30%', 40, -1.8], ['calc(100% - 4px)', '22%', 44, -0.5], ['calc(var(--size-sidebar) + 15px)', '58%', 50, -2.2],
-  ['calc(100% - var(--size-members) - 15px)', '72%', 42, -1.5], ['38%', '4px', 46, -0.8], ['66%', 'calc(100% - 4px)', 40, -2.6]
+  ['180px', '30px', 26, 0], ['calc(100% - 72px)', '32px', 30, -1.1], ['198px', '24px', 19, -1.8],
+  ['calc(100% - 108px)', '27px', 22, -0.5], ['163px', '35px', 17, -2.2], ['calc(100% - 44px)', '38px', 19, -1.5]
 ];
-var BAND_BURSTS = [['66px', '-24px', 16, 0], ['142px', '-34px', 20, -1.2], ['212px', '-22px', 15, -2.1]];
+var MOON_BURSTS = [['50%', '50%', 17, 0], ['50%', '50%', 20, -1.2], ['50%', '50%', 15, -2.1]];
 var FIREWORK_RAYS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
 function newYearNow() { return Date.now(); }
@@ -311,17 +310,17 @@ function skyMoves(prefs) {
 
 /**
  * Fireworks bursting behind what follows them, colored by the New Year tokens.
- * @param {{bursts: Array}} p Bursts: left, top, radius in px and delay in s.
+ * @param {{bursts: Array, light: boolean}} p Bursts: left, top, radius in px and delay in s. Whether the sky lights up with them.
  */
 function Fireworks(p) {
-  return h('span', { className: 'fw', 'aria-hidden': 'true' }, p.bursts.map(function (b, i) {
+  return h('span', { className: 'fw', 'aria-hidden': 'true' }, p.light ? h('span', { className: 'fw-light' }) : null, p.bursts.map(function (b, i) {
     return h('span', { key: i, className: 'fw-burst fw-c' + (i % 3 + 1), style: { left: b[0], top: b[1], '--fw-r': b[2] + 'px', '--fw-delay': b[3] + 's' } },
       FIREWORK_RAYS.map(function (a) { return h('span', { key: a, className: 'fw-ray', style: { transform: 'rotate(' + a + 'deg)' } }, h('span', { className: 'fw-spark' })); }));
   }));
 }
 
 /**
- * Fireworks in the sky behind the panels during the first minute of the year. Puts the class of their colors on the root.
+ * Fireworks in the lights of the sky during the first minute of the year. Puts the class of their colors on the root.
  */
 function NewYearSky() {
   var prefs = useApp().state.prefs, at = useNewYear();
@@ -331,11 +330,11 @@ function NewYearSky() {
     ROOT_EL.classList.add('season-new-year');
     return function () { ROOT_EL.classList.remove('season-new-year'); };
   }, [on]);
-  return on ? h(Fireworks, { bursts: SKY_BURSTS }) : null;
+  return on ? h(Fireworks, { bursts: SKY_BURSTS, light: true }) : null;
 }
 
 /**
- * Countdown under the moon in the last minute of the year, then the greeting and fireworks on the sky band in the first minute.
+ * Countdown under the moon in the last minute of the year, then the greeting and fireworks around the moon in the first minute.
  */
 function NewYearMark() {
   var prefs = useApp().state.prefs, at = useNewYear();
@@ -343,7 +342,7 @@ function NewYearMark() {
   var midnight = at.phase === 'fireworks';
   // The live region exists from the countdown on: only the greeting is announced, once, at midnight.
   return h(Frag, null,
-    midnight && skyMoves(prefs) ? h(Fireworks, { bursts: BAND_BURSTS }) : null,
+    midnight && skyMoves(prefs) ? h(Fireworks, { bursts: MOON_BURSTS }) : null,
     h('span', { className: cx('newyear-count tnum', midnight && 'newyear-greeting'), 'aria-hidden': 'true' }, midnight ? 'Happy New Year' : String(at.seconds)),
     h('span', { className: 'tc-sr', 'aria-live': 'polite' }, midnight ? 'Happy New Year' : ''));
 }

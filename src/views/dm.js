@@ -396,7 +396,7 @@ function useProfiles(names) {
 function personRow(n, u, c, me, onClick, active, draft) {
   var last = c && c.messages[c.messages.length - 1];
   return h('button', { key: n, type: 'button', className: cx('conv', c && c.unread && 'unread'), 'aria-current': active ? 'page' : undefined, onClick: onClick },
-    h(T.Avatar, { name: n, size: 28, status: u.status, ring: 'var(--panel)' }),
+    h(T.Avatar, { name: n, status: u.status }),
     h('span', { className: 'conv-main conv-grid' },
       h('span', { className: 'conv-name' }, u.spelling || n), presenceSr(u.status),
       presenceSince(u) ? h(PresenceTime, { user: u }) : null,

@@ -71,7 +71,7 @@ function GSMembers(p) {
     h(T.SettingsSection, null, list.length ? list.map(function (n, i) {
       var r = p.draft.staff[n], isMe = n === s.me, status = isMe ? s.meStatus : userOf(s, n).status;
       return h('div', { key: n, className: 'lrow', style: i ? null : { borderTop: 0 } },
-        h(T.Avatar, { name: n, size: 28, status: status, ring: 'var(--panel)' }),
+        h(T.Avatar, { name: n, size: 28, status: status }),
         h('span', { className: 'grow' }, h('span', { className: 'lrow-title' }, shownName(s, n)), h('span', { className: 'lrow-sub' }, (r ? ROLE_LONG[r] + ' · ' : '') + statusLabel(status))),
         youBadge(isMe),
         isMe || r === 'owner' ? null : h(MenuButton, {

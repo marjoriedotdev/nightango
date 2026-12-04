@@ -1,17 +1,17 @@
 /* BetterChatango sign-in screen in Nightango colors. A stylesheet only: the form and its fields stay BetterChatango's (ADR-0001). */
-.login{--theme-primary:var(--bg);--theme-secondary:var(--raised);--theme-backdrop:var(--panel);--theme-text-title:var(--text);--theme-text-description:var(--text-2);--theme-highlight:var(--accent-text);--theme-passive:var(--accent-text);--theme-active:var(--accent);--brand-chatango:var(--accent-text);overflow-y:auto;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--font-size-body);line-height:1.45;-webkit-font-smoothing:antialiased;accent-color:var(--accent)}
+.login{--theme-primary:var(--bg);--theme-secondary:var(--raised);--theme-backdrop:var(--bg);--theme-text-title:var(--text);--theme-text-description:var(--text-2);--theme-highlight:var(--accent-text);--theme-passive:var(--accent-text);--theme-active:var(--accent);--brand-chatango:var(--accent-text);overflow-y:auto;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--font-size-body);line-height:1.45;-webkit-font-smoothing:antialiased;accent-color:var(--accent)}
 .login :focus-visible:not(.text-input){outline:2px solid var(--focus-ring);outline-offset:2px}
 
-.login .login-header{flex:none;align-items:center;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--sky-top),var(--bg))}
-.login .client-logo{margin:0;padding:var(--space-5) 0 var(--space-4);color:var(--text);font-family:var(--font-display);font-size:var(--font-size-wordmark);line-height:var(--line-height-wordmark);font-weight:400;text-shadow:none}
+.login .login-header{flex:none;align-items:center;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--sky-near),var(--bg))}
+.login .client-logo{margin:0;padding:var(--space-5) 0 var(--space-4);color:var(--text);font-size:var(--font-size-wordmark);line-height:var(--line-height-wordmark);font-weight:600;letter-spacing:-.015em;text-shadow:none}
 .login .client-logo::after{content:"Nightango"}
 .login .client-logo-fire,.login .client-fire{display:none}
 .login .icon-menu{margin:0 var(--space-4);color:var(--text-2);font-size:18px;transition:color var(--duration-fast) var(--ease-out)}
 .login .icon-menu-redirect{color:inherit}
 .login .icon-menu-redirect:hover,.login .menu-side:hover+.menu-toggle{color:var(--text)}
-.login .menu-wrapper{border-left:1px solid var(--border);background:var(--panel)}
+.login .menu-wrapper{border-left:1px solid var(--border);background:var(--bg)}
 .login .menu-header{color:var(--text-3);font-size:var(--font-size-body-sm)}
-.login .menu-header-title{color:var(--text-3);font-size:var(--font-size-label-caps);font-weight:600;letter-spacing:.06em}
+.login .menu-header-title{color:var(--text-3);font-size:var(--font-size-label);font-weight:500}
 .login .menu-item{color:var(--text-2);font-size:var(--font-size-body);line-height:2}
 .login .menu-item:hover{color:var(--text)}
 

@@ -79,14 +79,14 @@ function favoriteItem(app, route, on) {
 // Tonight's moon, or the fixed phase chosen in Appearance (index in Torch.moonNames). The startup screen leaves New Year out.
 function BrandMark(p) {
   var app = useApp(), moon = app.state.prefs.sky.moon;
-  return h('span', { className: 'brand-mark' }, h(T.Moon, { size: 30, label: true, phase: moon === 'auto' ? undefined : moon / 8 }),
+  return h('span', { className: 'brand-mark' }, h(T.Moon, { size: 22, label: true, phase: moon === 'auto' ? undefined : moon / 8 }),
     app.season === 'christmas' ? h(SeasonStar) : null,
     p.startup ? null : h(NewYearMark, null));
 }
 
 // In seconds, as the duration of sky-turn in the stylesheet: the two must stay equal for the stars to start where they stand.
 var SIDEREAL_DAY = 86164;
-// Stars of the sky band. They turn in the stylesheet: only where the turn stands when they start moving is read here, from the device time.
+// Stars of the brand. They turn in the stylesheet: only where the turn stands when they start moving is read here, from the device time.
 function BrandSky() {
   var moves = skyMoves(useStatePart(function (s) { return s.prefs; }));
   var turned = useMemo(function () { return Math.round(Date.now() / 1000 % SIDEREAL_DAY); }, [moves]);
@@ -123,7 +123,7 @@ function Sidebar(p) {
     return h(T.NavItem, {
       key: g.id, label: markedLabel(g.id, groupDraftKey(g.id), active), active: active, unread: g.unread > 0 && !g.muted,
       count: g.mentions || 0, mention: !!g.mentions, muted: g.muted && !g.mentions,
-      avatar: h(T.Avatar, { name: g.id, square: true, size: 22, color: g.accent || undefined, style: g.accent ? { color: onAccentOf(g.accent) } : undefined }),
+      avatar: h(T.Avatar, { name: g.id, square: true, size: 20, color: g.accent || undefined, style: g.accent ? { color: onAccentOf(g.accent) } : undefined }),
       onClick: function () { app.nav({ view: 'group', id: g.id }); }, onContextMenu: contextMenu({ view: 'group', id: g.id })
     });
   }
@@ -131,7 +131,7 @@ function Sidebar(p) {
     var u = userOf(s, n), c = s.dms[n], active = isPaneOpen(s, 'dm', n), unread = c ? c.unread : 0;
     return h(T.NavItem, {
       key: 'dm:' + n, label: h(Frag, null, markedLabel(shownName(s, n), dmDraftKey(n), active), presenceSr(u.status)), active: active, unread: unread > 0, count: unread,
-      avatar: h(T.Avatar, { name: n, size: 22, status: u.status, ring: 'var(--sidebar)' }),
+      avatar: h(T.Avatar, { name: n, size: 20, status: u.status }),
       // A favorite person may have no conversation yet, or a closed one.
       onClick: function () { app.actions.openDm(n); }, onContextMenu: contextMenu({ view: 'dm', id: n })
     });
@@ -182,7 +182,7 @@ function Sidebar(p) {
         ],
         renderTrigger: function (tp) {
           return h('button', Object.assign({ type: 'button', className: 'me-btn', 'aria-label': 'Your status: ' + statusLabel(s.meStatus) }, tp),
-            h(T.Avatar, { name: s.me, size: 36, status: s.meStatus, ring: 'var(--sidebar)' }),
+            h(T.Avatar, { name: s.me, size: 28, status: s.meStatus }),
             h('span', { className: 'me-text' }, h('span', { style: { fontWeight: 600, fontSize: 'var(--font-size-body-sm)' } }, shownName(s, s.me)), h('span', { style: { fontSize: 'var(--font-size-caption)', color: 'var(--text-3)' } }, statusLabel(s.meStatus))));
         }
       }),

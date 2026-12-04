@@ -53,8 +53,8 @@ function cssColor(value) {
 function rgba(hex, a) { var c = hexToRgb(hex) || [242, 122, 63]; return 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + a + ')'; }
 function darken(hex, f) { var c = hexToRgb(hex) || [242, 122, 63]; return rgbToHex(c.map(function (v) { return v * f; })); }
 
-// Copy of the bg, text-body and selected tokens from tokens.json: selected is the surface where the accent as text has the lowest contrast.
-var SURFACE = { dark: { bg: '#0e1629', body: '#d0d7e6', selected: '#202e52' }, light: { bg: '#fdfcfa', body: '#2b2f41', selected: '#e4e1ed' } };
+// Copy of the bg and text-body tokens from tokens.json. selected is the veil of that name over the surface where the accent as text has the lowest contrast: bg at night, canvas at dawn.
+var SURFACE = { dark: { bg: '#121214', body: '#dcdce0', selected: '#2a2a2c' }, light: { bg: '#ffffff', body: '#27272a', selected: '#e0e0e0' } };
 var EMBER = '#f27a3f', MOONLIGHT = '#fbf6df';
 var ACCENTS = [['Moonlight', MOONLIGHT], ['Ember', EMBER], ['Blue', '#5b8def'], ['Green', '#3fb27f'], ['Violet', '#c084fc'], ['Pink', '#f472b6'], ['Slate', '#94a3b8']];
 // Not one default for both themes: a Moonlight fill disappears on the light surfaces, where it holds 1.06:1.

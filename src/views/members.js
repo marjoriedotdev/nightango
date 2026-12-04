@@ -42,7 +42,7 @@ function MembersList(p) {
 var MemberRow = React.memo(function MemberRow(p) {
   var app = useAppApi(), n = p.name;
   return h('button', { type: 'button', className: 'mrow', onClick: function () { app.ui.openProfile(n, p.gid); } },
-    h(T.Avatar, { name: n, size: 28, status: p.status, ring: 'var(--panel)' }),
+    h(T.Avatar, { name: n, size: 24, status: p.status }),
     h('span', { className: 'grow', style: p.dim ? { color: 'var(--text-3)' } : null }, p.shown, p.label ? h('span', { className: 'note-label', title: 'Your private label' }, p.label) : null),
     presenceSr(p.status), youBadge(p.isMe), developerBadge(n), roleBadge(p.role));
 });

@@ -112,7 +112,7 @@
   }
 
   function IconButton(props) {
-    var size = props.size || 34;
+    var size = props.size || 32;
     var rest = omit(props, ['icon', 'label', 'size', 'iconSize', 'pressed', 'count', 'className', 'style']);
     return h('button', Object.assign({
       type: 'button', className: cx('tc-ib', props.count && 'tc-ib-counted', props.className),
@@ -216,7 +216,7 @@
   var loadedAvatars = Object.create(null);
 
   function Avatar(props) {
-    var size = props.size || 36;
+    var size = props.size || 32;
     // Capped: past 22px the dot outweighs the face, and it moves in to stay on the edge of the disc.
     var dot = Math.min(22, Math.max(11, Math.round(size * 0.34)));
     var inset = size * 0.34 > 22 ? Math.round(size * 0.146 - dot / 2) : -2;
