@@ -86,16 +86,20 @@ h1,h2,h3{text-wrap:balance}
 .costume-light{fill:var(--season-light)}
 .costume-line{fill:none;stroke:var(--season-shade);stroke-width:1.5}
 .costume-rim{fill:none;stroke:var(--season-edge);stroke-width:1.2}
-.costume-hat,.costume-accent,.costume-brass,.costume-horns,.costume-knit,.costume-pompom,.costume-muff,.costume-felt,.costume-fur,.costume-antler,.costume-elf,.costume-bell,.costume-pine{stroke:var(--season-edge);stroke-width:2.4;paint-order:stroke}
+.costume-hat,.costume-accent,.costume-brass,.costume-horns,.costume-knit,.costume-pompom,.costume-muff,.costume-felt,.costume-fur,.costume-antler,.costume-elf,.costume-bell,.costume-pine,.costume-pumpkin,.costume-stem,.costume-ice,.costume-bulb-1,.costume-bulb-2,.costume-bulb-3,.costume-bulb-4{stroke:var(--season-edge);stroke-width:2.4;paint-order:stroke}
 .costume-accent{fill:var(--accent)}
 .costume-hat{fill:var(--season-hat)}
 .costume-brass{fill:var(--season-brass);stroke-width:1.2}
 .costume-ears{fill:var(--season-ears)}
 .costume-horns{fill:var(--season-horns)}
+.costume-pumpkin{fill:var(--season-pumpkin)}
+.costume-stem{fill:var(--season-stem)}
+.costume-vine{fill:none;stroke:var(--season-stem);stroke-width:2.2}
 .costume-knit{fill:var(--season-knit)}
 .costume-pattern{fill:none;stroke:var(--season-pompom);stroke-width:2.4}
 .costume-pompom{fill:var(--season-pompom)}
 .costume-muff{fill:var(--season-muff)}
+.costume-ice{fill:var(--season-ice)}
 .season-frost{position:absolute;top:0;right:0;width:96px;height:58px;fill:none;stroke:var(--season-frost);stroke-width:1.1;stroke-linecap:round}
 .season-fall{position:absolute;top:2px;animation:snow-fall 14s linear infinite}
 .season-fall-1{left:34px;top:6px;animation-delay:-2s}
@@ -130,6 +134,12 @@ h1,h2,h3{text-wrap:balance}
 .costume-elf{fill:var(--season-elf)}
 .costume-bell{fill:var(--season-star)}
 .costume-pine{fill:var(--season-pine);stroke-width:1.2}
+.costume-wire{fill:none;stroke:var(--season-pine);stroke-width:2.2}
+.costume-cap{fill:var(--season-pine)}
+.costume-bulb-1{fill:var(--season-bulb-1)}
+.costume-bulb-2{fill:var(--season-bulb-2)}
+.costume-bulb-3{fill:var(--season-bulb-3)}
+.costume-bulb-4{fill:var(--season-bulb-4)}
 .season-garland{position:absolute;top:0;right:0;width:96px;height:40px;fill:var(--season-heart)}
 .season-garland-thread{fill:none;stroke:var(--season-thread);stroke-width:.8}
 .season-rise{position:absolute;top:22px;animation:heart-rise 12s ease-in-out infinite}

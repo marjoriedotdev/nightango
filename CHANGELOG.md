@@ -2,6 +2,16 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.41.0] - 2026-12-04
+
+### Added
+
+- Six more seasonal costumes on avatars, five per season: a pumpkin lid at Halloween, a fur hat, a heap of snow and a frost crown in winter, a gift bow and a string of lights at Christmas.
+
+### Changed
+
+- With more costumes to draw from, one member in six stays without a costume in a season, and most members change costume.
+
 ## [0.40.1] - 2026-12-03
 
 ### Fixed
