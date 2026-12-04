@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.42.0-beta.2] - 2026-12-04
+
+### Fixed
+
+- The last message of a conversation is no longer dimmed by the fade above the composer.
+
 ## [0.42.0-beta.1] - 2026-12-04
 
 ### Changed
