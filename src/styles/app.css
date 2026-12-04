@@ -657,6 +657,8 @@ h1,h2,h3{text-wrap:balance}
 .mini-about .linkbtn{align-self:flex-start}
 .mini-about-img{display:block;width:100%;height:120px;object-fit:cover;border-radius:var(--radius-lg)}
 .profile-dialog,.profile-sheet,.profile-preview{position:relative}
+/* A member background in the profile rail is a card on the canvas, not a block from edge to edge. */
+.profile-sheet.mini-skin{margin:0 var(--space-2) var(--space-2);border-radius:var(--radius-xl);box-shadow:0 0 0 1px var(--border)}
 .profile-dialog .profile-card,.profile-sheet .profile-card,.profile-preview .profile-card{position:relative}
 .profile-preview{overflow:hidden;border-radius:var(--radius-xl);background:var(--raised);box-shadow:var(--shadow-popover);overflow-wrap:anywhere}
 .profile-cover{position:absolute;top:0;left:0;right:0;height:120px;pointer-events:none}
