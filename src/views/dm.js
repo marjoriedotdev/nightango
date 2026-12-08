@@ -412,7 +412,7 @@ function personRow(n, u, c, me, onClick, active, draft) {
       presenceSince(u) ? h(PresenceTime, { user: u }) : null,
       u.favorite ? h(T.Icon, { name: 'star', size: 14, label: 'Favorite', className: 'conv-fav' }) : null,
       personMetaLine(n, u),
-      c ? h('span', { className: 'conv-prev', dir: 'auto' }, draft ? h(Frag, null, h(DraftMark), h('span', { className: 'tc-sr' }, ': ')) : null, last ? h(Frag, null, ownLabel(last.from === me), bidiText(messagePreview(last), null, !!last.premium)) : 'No messages yet') : null,
+      h('span', { className: 'conv-prev', dir: 'auto' }, draft ? h(Frag, null, h(DraftMark), h('span', { className: 'tc-sr' }, ': ')) : null, last ? h(Frag, null, ownLabel(last.from === me), bidiText(messagePreview(last), null, !!last.premium)) : 'No messages yet'),
       c ? h(T.CountBadge, { count: c.unread }) : null));
 }
 
