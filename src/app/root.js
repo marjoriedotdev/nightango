@@ -229,7 +229,8 @@ function useTabIcon(state, theme, season) {
   }, [dot, theme, season, state.prefs]);
   return h('span', { ref: ref, 'aria-hidden': 'true', style: { display: 'none', background: 'var(--canvas)', color: 'var(--accent)' } },
     // Always full, unlike the brand: a thin crescent or a new moon would leave the tab without a mark.
-    h(T.Moon, { size: 20, phase: 0.5 }));
+    // standalone: the serialized copy leaves the page, where the shared masks of Torch.Moon stay.
+    h(T.Moon, { size: 20, phase: 0.5, standalone: true }));
 }
 
 /**
