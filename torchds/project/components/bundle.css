@@ -65,7 +65,7 @@ select.tc-input{appearance:none;-webkit-appearance:none;padding:0 var(--space-6)
 .tc-count{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:20px;height:18px;padding:0 var(--space-1-5);border-radius:var(--radius-full);background:var(--accent);color:var(--on-accent);font-size:var(--font-size-meta-sm);line-height:var(--line-height-meta-sm);font-weight:600}
 .tc-dot{flex:none;width:11px;height:11px;background:var(--moon-ink);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 
-.tc-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;color:#e8eaee;font-weight:600;line-height:1;user-select:none}
+.tc-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;color:#e8eaee;font-weight:600;line-height:1;user-select:none;transition:background-color var(--duration-base) var(--ease-out)}
 .tc-avatar-square{border-radius:var(--radius-md)}
 .tc-avatar-img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover}
 .tc-avatar-img-wait{opacity:0}
@@ -179,13 +179,15 @@ label.tc-row{cursor:pointer}
 
 /* One sweep across the window for every skeleton, so the rows shimmer in step: the fixed ::after is cut by clip-path, which overflow:hidden would not do. */
 .tc-skeleton{display:inline-block;flex:none;max-width:100%;vertical-align:middle;border-radius:var(--radius-sm);background:var(--selected);clip-path:border-box}
-.tc-skeleton::after{content:"";position:fixed;left:0;inset-block:0;width:30vw;background:linear-gradient(90deg,transparent,var(--thumb),transparent);animation:tc-shimmer 1.8s ease-in-out infinite}
+.tc-skeleton::after,.tc-avatar-skel::after{content:"";position:fixed;left:0;inset-block:0;width:30vw;background:linear-gradient(90deg,transparent,var(--thumb),transparent);animation:tc-shimmer 1.8s ease-in-out infinite}
 .tc-skeleton-circle{border-radius:var(--radius-full)}
+/* A picture on its way: the avatar's own background is the skeleton, this layer only carries the sweep. */
+.tc-avatar-skel{position:absolute;inset:0;border-radius:inherit;clip-path:border-box}
 @keyframes tc-shimmer{from{transform:translateX(135vw)}to{transform:translateX(-65vw)}}
 .tc-spinner{display:inline-flex;flex:none;vertical-align:middle;animation:tc-spin .8s linear infinite}
 @keyframes tc-spin{to{transform:rotate(360deg)}}
 .tc-fade-in{animation:tc-fade-in var(--duration-base) var(--ease-out)}
 @keyframes tc-fade-in{from{opacity:0}}
-@media (prefers-reduced-motion: reduce){.tc-spinner,.tc-fade-in{animation:none}.tc-skeleton::after{content:none}}
+@media (prefers-reduced-motion: reduce){.tc-spinner,.tc-fade-in{animation:none}.tc-skeleton::after,.tc-avatar-skel::after{content:none}}
 /* Touch: the main targets reach size-touch. */
 @media (pointer:coarse){.tc-btn{min-height:var(--size-touch)}.tc-ib{min-width:var(--size-touch);min-height:var(--size-touch)}.tc-nav{height:var(--size-touch)}.tc-send{width:var(--size-touch);height:var(--size-touch)}.tc-seg button{height:36px}.tc-msg-actions .tc-ib{min-width:36px;min-height:36px}.tc-ib-count{top:2px;right:0}}
