@@ -20,10 +20,11 @@ for (const [iso, phase, name] of cases) {
 }
 check(T.moonPhase(Date.parse('2024-04-08T18:21Z')).lit < 0.01 && T.moonPhase(Date.parse('2024-04-23T23:49Z')).lit > 0.99, 'lit part at new and full moon');
 
-/* Drawing: lit side on the right while the moon waxes, on the left while it wanes (northern hemisphere) */
+/* Drawing: dark side on the left while the moon waxes, on the right while it wanes (northern hemisphere) */
 const svg = (iso) => Server.renderToStaticMarkup(React.createElement(T.Moon, { date: Date.parse(iso), size: 20, label: true }));
-const limb = (markup) => /d="M10 0A10 10 0 0 (\d)/.exec(markup)[1];
-check(limb(svg('2024-04-15T19:13Z')) === '1' && limb(svg('2024-05-01T11:27Z')) === '0', 'lit limb on the right while waxing, on the left while waning');
+// The crisp path of the night mask, not its blurred band: the band reaches into the lit side.
+const limb = (markup) => /d="M10 0A10 10 0 0 (\d)[^"]*" fill="#fff"><\/path>/.exec(markup)[1];
+check(limb(svg('2024-04-15T19:13Z')) === '0' && limb(svg('2024-05-01T11:27Z')) === '1', 'dark limb on the left while waxing, on the right while waning');
 check(svg('2024-04-23T23:49Z').includes('aria-label="Full moon, 100% lit"') && !Server.renderToStaticMarkup(React.createElement(T.Moon, null)).includes('aria-label'), 'named only when asked');
 
 /* Season dates, read on the local date: the first and last second of each season and the seconds around it, in both hemispheres */
