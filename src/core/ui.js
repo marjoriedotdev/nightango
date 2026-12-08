@@ -410,19 +410,53 @@ function JsonFileButton(p) {
 
 var SKELETON_WIDTHS = ['62%', '44%', '70%', '52%', '66%', '40%'];
 /**
- * Placeholder rows shaped like a list.
- * @param {{count: number, avatar: number, square: boolean, twoLines: boolean, label: string}} p Row count, avatar size, group avatar, second text line and announcement read by screen readers.
+ * Placeholder rows shaped like a list, line for line, so that the list keeps its height when the data arrives.
+ * A line is a type style whose line height it takes, or a height in pixels for a line built around an avatar.
+ * @param {{count: number, avatar: number, square: boolean, lines: Array, heading: boolean, label: string}} p Row count, avatar size, group avatar, text lines of a row (one body line by default),
+ *   section label above the rows and announcement read by screen readers.
  */
 function SkeletonRows(p) {
+  var lines = p.lines || ['body'];
   var rows = [];
   for (var i = 0; i < p.count; i++) {
     rows.push(h('div', { key: i, className: 'skel-row' },
       h(T.Skeleton, { circle: !p.square, width: p.avatar, height: p.avatar }),
-      h('span', { className: 'skel-lines' },
-        h(T.Skeleton, { width: SKELETON_WIDTHS[i % SKELETON_WIDTHS.length], height: 12 }),
-        p.twoLines ? h(T.Skeleton, { width: '85%', height: 10 }) : null)));
+      h('span', { className: 'skel-lines' }, lines.map(function (line, j) {
+        return h('span', { key: j, className: 'skel-line', style: { height: typeof line === 'number' ? line : 'var(--line-height-' + line + ')' } },
+          h(T.Skeleton, { width: j ? '85%' : SKELETON_WIDTHS[i % SKELETON_WIDTHS.length], height: j ? 10 : 12 }));
+      }))));
   }
-  return h('div', { role: 'status' }, h('span', { className: 'tc-sr' }, p.label), rows);
+  return skeletonList(p, rows);
+}
+
+/**
+ * Placeholder rows of the Chats, Friends and Meet people lists, built on the markup of their rows so that every line keeps its height.
+ * @param {{count: number, about: boolean, heading: boolean, label: string}} p Row count, two lines of profile text as in Meet people in place of the last message,
+ *   section label above the rows and announcement read by screen readers.
+ */
+function ConvSkeletons(p) {
+  var rows = [];
+  for (var i = 0; i < p.count; i++) {
+    rows.push(h('div', { key: i, className: cx('conv skel-conv', p.about && 'person') },
+      h(T.Skeleton, { circle: true, width: p.about ? 44 : 32, height: p.about ? 44 : 32 }),
+      h('span', { className: cx('conv-main', !p.about && 'conv-grid') },
+        h('span', { className: 'conv-name' }, h(T.Skeleton, { width: SKELETON_WIDTHS[i % SKELETON_WIDTHS.length], height: 12 })),
+        h('span', { className: 'conv-meta' }, h(T.Skeleton, { width: 72, height: 10 })),
+        p.about ? h('span', { className: 'conv-about skel-about' }, h(T.Skeleton, { width: '90%', height: 10 }), h(T.Skeleton, { width: '55%', height: 10 }))
+          : h('span', { className: 'conv-prev' }, h(T.Skeleton, { width: '85%', height: 10 })))));
+  }
+  return skeletonList(p, rows);
+}
+
+/**
+ * Live region that holds placeholder rows, with the section label the loaded list starts with.
+ * @param {{heading: boolean, label: string}} p Section label above the rows and announcement read by screen readers.
+ * @param {Array} rows Placeholder rows.
+ */
+function skeletonList(p, rows) {
+  return h('div', { role: 'status', className: 'skel-list' },
+    p.heading ? h('div', { className: 'mlabel' }, h(T.Skeleton, { width: 64, height: 10 })) : null,
+    h('span', { className: 'tc-sr' }, p.label), rows);
 }
 
 /**

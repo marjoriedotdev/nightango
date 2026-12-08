@@ -153,7 +153,7 @@ function MeetPeople() {
       results.map(function (n) { return personCard(s, n, app.theme, function () { app.ui.openProfile(n, null); }); }),
       canLoadMore ? h('div', { ref: sentinelRef, 'aria-hidden': 'true', style: { height: 1 } }) : null,
       meet && meet.loading ? results.length ? h('div', { className: 'list-more' }, h(T.Spinner, { label: 'Loading more people' }))
-        : h(SkeletonRows, { count: 5, avatar: 44, twoLines: true, label: 'Searching Chatango' }) : null,
+        : h(ConvSkeletons, { count: 5, about: true, label: 'Searching Chatango' }) : null,
       meet && !meet.loading && !meet.error && !results.length ? h('p', { className: 'pal-empty' }, active.length ? 'Nobody matches these filters.' : 'Nobody found.') : null),
     filtersOpen ? h(MeetFilters, { value: f, onClose: function () { setFiltersOpen(false); }, onApply: function (nf) { setFiltersOpen(false); run(Object.assign({}, nf, { query: f.query })); } }) : null);
 }
