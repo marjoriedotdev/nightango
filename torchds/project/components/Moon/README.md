@@ -6,5 +6,6 @@ The moon at its real phase for a given moment, computed on the device.
 
 - Decorative by default. Pass `label: true` to name the phase and its lit part (Waxing gibbous, 82% lit), or a text of your own.
 - The lit side runs from `moon-lit-top` to `moon-lit-bottom` (flat moonlight at night, sunrise gold to coral at dawn), the dark side is `moon-shade`.
-- At night the lit side shows the seas of the near side (`moon-maria`), Tycho and Copernicus (`moon-crater`) and a darker edge (`moon-limb`). These tokens are transparent at dawn.
+- At night the lit side shows the seas of the near side (`moon-maria`), its bright craters and southern highlands (`moon-crater`), and darkens toward the edge and the terminator (`moon-limb`). These tokens are transparent at dawn.
+- From 40px up it also shows the rays of Tycho and three smaller craters, which would be less than a pixel on a small moon.
 - 30 for the Nightango mark, 12 in day dividers.

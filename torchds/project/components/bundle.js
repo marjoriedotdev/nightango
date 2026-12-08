@@ -306,37 +306,85 @@
     return { phase: phase, lit: (1 - Math.cos(2 * Math.PI * phase)) / 2, name: MOON_NAMES[Math.round(phase * 8) % 8] };
   }
   function moonPath(phase, r) {
-    var k = Math.cos(2 * Math.PI * phase), waxing = phase < 0.5;
+    return litPath(Math.cos(2 * Math.PI * phase), phase < 0.5, r);
+  }
+  // Lit part of a disc of radius r: the limb on one side, then the terminator, a half ellipse k wide (1 at new moon, -1 at full moon).
+  function litPath(k, waxing, r) {
     var edge = waxing ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
     return 'M' + r + ' 0A' + r + ' ' + r + ' 0 0 ' + (waxing ? 1 : 0) + ' ' + r + ' ' + 2 * r +
       'A' + (Math.abs(k) * r).toFixed(3) + ' ' + r + ' 0 0 ' + edge + ' ' + r + ' 0Z';
   }
 
-  // Seas of the near side, north up: [cx, cy, rx, ry, rotation].
-  var MARIA = [[4.6, 9.6, 2.6, 4.6, 12], [7.4, 5.8, 2.6, 2.1, 0], [9.5, 3.4, 4, 0.8, 0], [11.9, 6.6, 1.6, 1.5, 0], [13.3, 9.6, 2.1, 1.6, 20], [10.2, 9.4, 1.2, 0.9, 0],
-    [16.7, 7.8, 1.1, 0.95, 0], [15.4, 12.3, 1.3, 1.9, -15], [13.4, 13.2, 0.9, 0.9, 0], [8.6, 13.6, 1.9, 1.4, 0], [5.6, 13.8, 1, 1, 0]];
-  // Bright craters: Tycho and Copernicus.
-  var CRATERS = [[9.2, 16.8, 0.55], [8.2, 9.6, 0.45]];
+  // One path for a list of ellipses [cx, cy, rx, ry, rotation]: where they overlap they merge into one shape of one tone.
+  function blobs(list) {
+    return list.map(function (e) {
+      var a = (e[4] || 0) * Math.PI / 180, dx = +(e[2] * Math.cos(a)).toFixed(2), dy = +(e[2] * Math.sin(a)).toFixed(2);
+      var arc = 'A' + e[2] + ' ' + e[3] + ' ' + (e[4] || 0) + ' 1 1 ';
+      return 'M' + +(e[0] - dx).toFixed(2) + ' ' + +(e[1] - dy).toFixed(2) + arc + +(e[0] + dx).toFixed(2) + ' ' + +(e[1] + dy).toFixed(2) + arc + +(e[0] - dx).toFixed(2) + ' ' + +(e[1] - dy).toFixed(2) + 'Z';
+    }).join('');
+  }
+  // One smooth closed path through a list of points x0, y0, x1, y1…: a coastline drawn by its capes and bays.
+  function coast(p) {
+    var n = p.length / 2, d = '';
+    function at(i, c) { return p[((i + n) % n) * 2 + c]; }
+    function f(v) { return +v.toFixed(2) + ' '; }
+    for (var i = 0; i < n; i++) {
+      d += (i ? '' : 'M' + f(at(0, 0)) + f(at(0, 1))) + 'C' + f(at(i, 0) + (at(i + 1, 0) - at(i - 1, 0)) / 6) + f(at(i, 1) + (at(i + 1, 1) - at(i - 1, 1)) / 6) +
+        f(at(i + 1, 0) - (at(i + 2, 0) - at(i, 0)) / 6) + f(at(i + 1, 1) - (at(i + 2, 1) - at(i, 1)) / 6) + f(at(i + 1, 0)) + f(at(i + 1, 1));
+    }
+    return d + 'Z';
+  }
+  // Near side as seen from the north, in a disc of 20: x = 10 + 10 cos(lat) sin(lon), y = 10 - 10 sin(lat).
+  // West: Sinus Roris, Imbrium, Procellarum, Insularum, Cognitum and Nubium as one sea. East: Serenitatis, Tranquillitatis and Fecunditatis.
+  // Then Frigoris, Humorum, Nectaris and Crisium.
+  var MARIA = coast([5.6, 2.2, 7.6, 2.5, 9.6, 3.4, 10.4, 5, 9.8, 6.6, 8.6, 7.3, 7.6, 7.4, 7.4, 8.4, 7.8, 9.4, 7.3, 10.6, 7.4, 11.6, 8.7, 12.2, 9.5, 13.4, 8.9, 14.9, 7.2, 15.3, 6, 14.4, 5.5, 13.2,
+    5.3, 12.4, 4.4, 12.2, 3, 12.6, 1.7, 11.2, 1, 8.8, 1.2, 6.4, 2.2, 4.2, 3.8, 2.9]) +
+    coast([12.4, 3.7, 13.9, 4.2, 14.6, 5.4, 14.7, 6.4, 15.9, 6.9, 17, 8, 17, 9, 17.9, 9.6, 18.6, 11.2, 18.1, 13, 17.2, 13.6, 16.6, 12.4, 16.5, 11, 16, 10.2, 15.2, 10.8, 14.3, 10.4, 13.2, 9.9,
+      12.6, 8.8, 13.2, 7.7, 12.6, 7.2, 11.3, 6.6, 10.9, 5.5, 11.3, 4.3]) +
+    coast([6, 2.2, 8, 1.55, 10.5, 1.4, 12.8, 1.75, 13.9, 2.5, 12.6, 2.5, 10.4, 2.05, 8.2, 2.15]) +
+    blobs([[4.3, 14.2, 1.05, 1], [15.4, 12.5, 0.95, 1], [18, 7, 0.85, 1.3, 12]]);
+  // Their deeper floors, painted a second time: the tone varies inside a sea instead of one flat patch.
+  var DEEPS = coast([2.8, 4.4, 4.8, 3.9, 5.9, 5.6, 4.4, 8.6, 3.7, 11.2, 2.4, 11, 1.6, 8.6, 1.8, 6.2]) + coast([5.8, 3.6, 7.8, 3.2, 9.4, 4.4, 9.2, 6, 7.6, 6.6, 6, 6]) +
+    coast([11.6, 5, 12.8, 4.2, 14, 5.2, 14, 6.6, 15.6, 7.4, 16.4, 8.6, 15.4, 9.8, 13.6, 9.2, 13.4, 7.4, 12, 6.6]) +
+    blobs([[18, 7, 0.6, 1, 12], [17.5, 11.3, 0.7, 1.5, -12], [7.6, 13.6, 1.2, 0.95], [4.3, 14.2, 0.75, 0.7]]);
+  // Bright southern highlands around Tycho, and the halos of Tycho and Copernicus.
+  var HIGHLANDS = blobs([[9.8, 16.4, 4.4, 2.4], [8.6, 16.8, 1.3, 1.2], [6.6, 8.3, 1, 1]]);
+  // Bright craters [cx, cy, r]: Tycho and Copernicus at every size, then Kepler, Aristarchus and Proclus on a large moon.
+  var CRATERS = [[8.6, 16.8, 0.36], [6.6, 8.3, 0.32], [3.9, 8.6, 0.2], [3.3, 5.9, 0.24], [17, 7.3, 0.18]];
+  // Rays of Tycho as thin wedges [tip x, tip y, width at the crater].
+  var RAYS = [[13.8, 7.6, 0.6], [6.2, 10.6, 0.55], [10.2, 11.4, 0.45], [14.8, 14.6, 0.5], [4.2, 15.4, 0.45], [11.6, 19, 0.4]].map(function (x) {
+    var dx = x[0] - 8.6, dy = x[1] - 16.8, n = x[2] / 2 / Math.sqrt(dx * dx + dy * dy), ox = +(-dy * n).toFixed(2), oy = +(dx * n).toFixed(2);
+    return 'M' + +(8.6 + ox).toFixed(2) + ' ' + +(16.8 + oy).toFixed(2) + 'L' + x[0] + ' ' + x[1] + 'L' + +(8.6 - ox).toFixed(2) + ' ' + +(16.8 - oy).toFixed(2) + 'Z';
+  }).join('');
+  // Below this size the rays and the small craters are less than a pixel: they are left out.
+  var MOON_FINE = 40;
   function Moon(props) {
     var size = props.size || 16, m = props.phase == null ? moonPhase(props.date) : moonInfo(props.phase), lit = moonPath(m.phase, 10);
     var label = props.label === true ? m.name + ', ' + Math.round(m.lit * 100) + '% lit' : props.label;
+    var fine = size >= MOON_FINE, k = Math.cos(2 * Math.PI * m.phase), waxing = m.phase < 0.5;
     // The colons of useId do not work inside url(#…).
     var id = 'tc-moon-' + React.useId().replace(/[^\w-]/g, '');
+    // Night falls slowly at the terminator: the dark side reaches a little into the lit side, blurred, fainter on a thin crescent. None on a full disc.
+    var dusk = m.lit > 0.97 ? null : h('path', { className: 'tc-moon-dusk', d: litPath(-Math.min(1, k + 0.14), !waxing, 10), filter: 'url(#' + id + 'd)', opacity: Math.min(1, 0.25 + m.lit * 1.5).toFixed(2) });
     return h('svg', { className: cx('tc-moon', props.className), width: size, height: size, viewBox: '0 0 20 20', style: props.style,
       role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true' },
       h('defs', null,
         h('linearGradient', { id: id + 'g', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'tc-moon-top' }), h('stop', { offset: 1, className: 'tc-moon-bottom' })),
-        h('radialGradient', { id: id + 'l', cx: 0.46, cy: 0.44, r: 0.56 }, h('stop', { offset: 0.6, className: 'tc-moon-limb', stopOpacity: 0 }), h('stop', { offset: 1, className: 'tc-moon-limb' })),
+        h('radialGradient', { id: id + 'l', cx: 0.47, cy: 0.45, r: 0.56 }, h('stop', { offset: 0.62, className: 'tc-moon-limb', stopOpacity: 0 }), h('stop', { offset: 1, className: 'tc-moon-limb' })),
         h('clipPath', { id: id + 'c' }, h('path', { d: lit })),
-        h('filter', { id: id + 'b', x: '-20%', y: '-20%', width: '140%', height: '140%' }, h('feGaussianBlur', { stdDeviation: 0.55 }))),
+        h('filter', { id: id + 'b', filterUnits: 'userSpaceOnUse', x: -2, y: -2, width: 24, height: 24 }, h('feGaussianBlur', { stdDeviation: 0.32 })),
+        dusk ? h('filter', { id: id + 'd', filterUnits: 'userSpaceOnUse', x: -4, y: -4, width: 28, height: 28 }, h('feGaussianBlur', { stdDeviation: 1.1 })) : null),
       h('circle', { className: 'tc-moon-shade', cx: 10, cy: 10, r: 10 }),
       h('path', { className: 'tc-moon-lit', d: lit, fill: 'url(#' + id + 'g)' }),
       h('g', { clipPath: 'url(#' + id + 'c)' },
         h('g', { className: 'tc-moon-face' },
-          h('g', { className: 'tc-moon-maria', filter: 'url(#' + id + 'b)' }, MARIA.map(function (x, i) {
-            return h('ellipse', { key: i, cx: x[0], cy: x[1], rx: x[2], ry: x[3], transform: x[4] ? 'rotate(' + x[4] + ' ' + x[0] + ' ' + x[1] + ')' : undefined });
-          })),
-          CRATERS.map(function (x, i) { return h('circle', { key: i, className: 'tc-moon-crater', cx: x[0], cy: x[1], r: x[2] }); })),
+          h('g', { filter: 'url(#' + id + 'b)' },
+            h('path', { className: 'tc-moon-maria', d: MARIA }),
+            h('path', { className: 'tc-moon-maria', d: DEEPS, opacity: 0.6 }),
+            h('path', { className: 'tc-moon-crater', d: HIGHLANDS, opacity: 0.5 }),
+            fine ? h('path', { className: 'tc-moon-crater', d: RAYS }) : null),
+          CRATERS.slice(0, fine ? 5 : 2).map(function (x, i) { return h('circle', { key: i, className: 'tc-moon-crater', cx: x[0], cy: x[1], r: x[2] }); })),
+        dusk,
         h('circle', { cx: 10, cy: 10, r: 10, fill: 'url(#' + id + 'l)' })));
   }
 
