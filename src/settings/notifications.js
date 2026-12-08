@@ -38,7 +38,7 @@ function NotificationsPage() {
       }),
       h(T.SettingRow, { title: "Only when you're on Nightango", description: "Silent while you're in another tab or app.", control: pr.sw('soundFocusOnly') })),
     h(T.SettingsSection, { title: 'In the app' },
-      h(T.SettingRow, { title: 'Show mentions in the tab title', description: 'Example: (2) Nightango.' + (LIVE ? " Also turns off BetterChatango's tab title alerts, even outside Nightango." : ''), control: pr.sw('tabTitle') }),
+      h(T.SettingRow, { title: 'Show mentions in the tab title', description: 'Example: (2) Nightango, with a dot on the tab icon.' + (LIVE ? " Also turns off BetterChatango's tab title alerts, even outside Nightango." : ''), control: pr.sw('tabTitle') }),
       h(T.SettingRow, { title: 'Mark new messages', description: "Draws a line above the first message you haven't read.", control: pr.sw('markNew') }),
       h(T.SettingRow, { title: 'Preview private messages', description: 'Shows the text in the alert instead of only the sender.', control: pr.sw('pmPreview') })));
 }

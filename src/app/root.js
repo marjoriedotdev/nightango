@@ -193,6 +193,46 @@ function useTabTitle(state) {
   });
 }
 
+// Moon classes of Torch.Moon and the paint each one sets, copied as attributes: a tab icon sees no stylesheet.
+var MOON_PAINT = { 'tc-moon-shade': 'fill', 'tc-moon-maria': 'fill', 'tc-moon-crater': 'fill', 'tc-moon-dusk': 'fill', 'tc-moon-top': 'stop-color', 'tc-moon-bottom': 'stop-color', 'tc-moon-limb': 'stop-color' };
+/**
+ * Draws a full moon on the canvas as the tab icon, with an accent dot while mentions or private messages are unread.
+ * @param {Object} state Application state.
+ * @param {string} theme Theme shown.
+ * @param {?string} season Season shown.
+ * @returns {Object} Hidden element the icon is drawn from, rendered by the root.
+ */
+function useTabIcon(state, theme, season) {
+  var ref = useRef(null);
+  var dot = state.auth.loggedIn && state.prefs.tabTitle && unreadTotal(state) > 0;
+  useEffect(function () {
+    var source = ref.current, colors = getComputedStyle(source), from = source.querySelector('svg');
+    var copy = from.cloneNode(true), parts = from.querySelectorAll('*'), copies = copy.querySelectorAll('*');
+    for (var i = 0; i < parts.length; i++) {
+      var paint = MOON_PAINT[parts[i].getAttribute('class')];
+      if (paint) copies[i].setAttribute(paint, getComputedStyle(parts[i]).getPropertyValue(paint));
+      copies[i].removeAttribute('class');
+    }
+    ['class', 'style', 'aria-hidden'].forEach(function (a) { copy.removeAttribute(a); });
+    copy.setAttribute('x', 5); copy.setAttribute('y', 5); copy.setAttribute('width', 22); copy.setAttribute('height', 22);
+    var canvas = colors.backgroundColor;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="' + canvas + '"/>' + new XMLSerializer().serializeToString(copy) +
+      (dot ? '<circle cx="25" cy="7" r="7" fill="' + canvas + '"/><circle cx="25" cy="7" r="5" fill="' + colors.color + '"/>' : '') + '</svg>';
+    var href = 'data:image/svg+xml,' + encodeURIComponent(svg), link = document.getElementById('torch-skin-icon');
+    Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { if (l !== link) l.remove(); });
+    if (!link) {
+      link = document.createElement('link');
+      link.id = 'torch-skin-icon'; link.rel = 'icon'; link.type = 'image/svg+xml';
+      document.head.appendChild(link);
+    }
+    if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+  }, [dot, theme, season, state.prefs]);
+  return h('span', { ref: ref, 'aria-hidden': 'true', style: { display: 'none', background: 'var(--canvas)', color: 'var(--accent)' } },
+    // Always full, unlike the brand: a thin crescent or a new moon would leave the tab without a mark.
+    // standalone: the serialized copy leaves the page, where the shared masks of Torch.Moon stay.
+    h(T.Moon, { size: 20, phase: 0.5, standalone: true }));
+}
+
 /**
  * Opens the command palette with Ctrl K or Cmd K once signed in.
  * @param {Object} stateRef Ref to the application state.
@@ -295,10 +335,13 @@ function Root(props) {
   }, []);
   var theme = resolvedTheme(state.prefs, VIEWER_THEME);
   useSkyHour(api.clock, theme, state.prefs.sky.calm);
+  // After useDisplayPrefs: the colors read come from the theme its effect has just set.
+  var tabIcon = useTabIcon(state, theme, season);
   var app = useMemo(function () {
     return { state: state, update: store.update, nav: inbox.nav, actions: act.actions, ui: o.ui, navOpen: o.navOpen, uploads: act.uploads, drafts: drafts, theme: theme, season: season };
   }, [state, o.navOpen, act.uploads, theme, season]);
   return h(Layers, null, h(ApiCtx.Provider, { value: api }, h(SeasonCtx.Provider, { value: season }, h(Ctx.Provider, { value: app },
+    tabIcon,
     state.auth.loggedIn ? h(Shell, null) : LIVE ? null : h(Login, null),
     state.auth.loggedIn && o.profile ? h(ProfileDialog, { name: o.profile.name, gid: o.profile.gid, onClose: function () { o.setProfile(null); } }) : null,
     state.auth.loggedIn && o.banCfg ? h(BanDialog, { name: o.banCfg.name, gid: o.banCfg.gid, msg: o.banCfg.msg, onClose: function () { o.setBan(null); } }) : null,

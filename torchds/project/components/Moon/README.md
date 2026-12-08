@@ -6,5 +6,8 @@ The moon at its real phase for a given moment, computed on the device.
 
 - Decorative by default. Pass `label: true` to name the phase and its lit part (Waxing gibbous, 82% lit), or a text of your own.
 - The lit side runs from `moon-lit-top` to `moon-lit-bottom` (flat moonlight at night, sunrise gold to coral at dawn), the dark side is `moon-shade`.
-- At night the lit side shows the seas of the near side (`moon-maria`), Tycho and Copernicus (`moon-crater`) and a darker edge (`moon-limb`). These tokens are transparent at dawn.
+- At night the lit side shows the seas of the near side (`moon-maria`), its bright craters, rays and highlands (`moon-crater`), and darkens toward the edge and the terminator (`moon-limb`). These tokens are transparent at dawn.
+- The seas and the bright ground come from a photograph of the near side, used only as a mask: every color is a token. Under 40px the moon uses a smaller, softer copy of it.
+- The masks are shared: the first moon adds one hidden svg to its document or shadow root and every moon points to it. Pass `standalone` for a moon that leaves the page, such as a serialized tab icon: it then carries its own masks.
+- Moon imagery: NASA/GSFC/Arizona State University (Lunar Reconnaissance Orbiter). Keep this credit where the product lists its sources.
 - 30 for the Nightango mark, 12 in day dividers.
