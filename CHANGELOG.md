@@ -2,6 +2,25 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.43.0] - 2026-12-08
+
+### Added
+
+- The browser tab shows a full moon in the colors of your theme and season, with a dot while mentions or private messages are unread, under the same setting as the count in the tab title.
+- Settings, About credits the moon imagery to NASA, GSFC and Arizona State University.
+
+### Changed
+
+- The moon is drawn from a photograph of the near side: its seas, bright craters, Tycho's rays and highlands, in the colors of the theme.
+- The sign-in screen takes the sky of the app: two lights, stars at the top, and a full moon rising behind the form, which sits on a frosted sheet.
+- Loading placeholders shimmer in one sweep across the window instead of each at its own pace.
+
+### Fixed
+
+- Lists no longer jump when they finish loading: their placeholders take the size of the rows they stand for, section labels included.
+- Every row of the friends list has the same height: a friend without a conversation reads No messages yet, and a member without age or location keeps the empty line.
+- A profile card no longer grows when the age and location arrive.
+
 ## [0.42.0] - 2026-12-04
 
 ### Changed
