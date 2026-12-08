@@ -84,7 +84,7 @@ function ProfilePhoto(p) {
 function profileMeta(s, name) {
   var asl = personAsl(userOf(s, name));
   if (asl) return h('span', { className: 'muted profile-line' }, asl);
-  return isProfilePending(name, userOf(s, name)) ? h(T.Skeleton, { width: 120, height: 12 }) : null;
+  return isProfilePending(name, userOf(s, name)) ? h('span', { className: 'muted profile-line' }, h(T.Skeleton, { width: 120, height: 12 })) : null;
 }
 
 /**

@@ -22,7 +22,7 @@ function MembersList(p) {
     before += names.length;
     return from > batch.limit || (names.length && from === batch.limit) ? null : names.slice(0, batch.limit - from).map(row);
   }
-  if (loading) return h('div', { className: 'members-list' }, h(SkeletonRows, { count: 6, avatar: 28, label: 'Loading members' }));
+  if (loading) return h('div', { className: 'members-list' }, h(SkeletonRows, { count: 6, avatar: 24, heading: true, label: 'Loading members' }));
   var staffRows = rows(staff), onRows = rows(on), offRows = rows(off), guestRows = showGuests ? rows(guests.names) : null;
   return h('div', { className: 'members-list' },
     h('h3', { className: 'mlabel' }, 'Staff · ' + staff.length), staffRows,

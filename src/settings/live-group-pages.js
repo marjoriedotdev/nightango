@@ -76,7 +76,7 @@ function BanPages(p) {
   var sentinelRef = useRef(null);
   useInfiniteScroll(p.scrollRef, sentinelRef, page.loaded && page.more && !page.loading, function () { app.actions.moreBans(p.g.id, p.kind); }, LOAD_BELOW_MARGIN);
   var rows = p.hideGuests ? list.rows.filter(function (x) { return !x.guest; }) : list.rows;
-  if (!page.loaded) return h(SkeletonRows, { count: 3, avatar: 28, twoLines: true, label: text.loading });
+  if (!page.loaded) return h(SkeletonRows, { count: 3, avatar: 28, lines: [28, 'caption'], label: text.loading });
   if (!rows.length && !page.more) return h('p', { className: 'pal-empty' }, list.rows.length ? text.guests : text.empty);
   return h(Frag, null,
     rows.map(function (x) { return banRow(p.g, app.state, x, p.showIp, p.action ? p.action(x) : null); }),
@@ -125,7 +125,7 @@ function GSBansLive(p) {
         action: h(T.Button, { icon: 'search', onClick: runSearch }, 'Search')
       })) : null,
       searching ? h(Frag, null,
-        search.status === 'pending' ? h(SkeletonRows, { count: 1, avatar: 28, twoLines: true, label: 'Searching the ban list' })
+        search.status === 'pending' ? h(SkeletonRows, { count: 1, avatar: 28, lines: [28, 'caption'], label: 'Searching the ban list' })
           : search.ban ? banRow(g, app.state, search.ban, showIp, unbanButton(search.ban))
             : h('p', { className: 'pal-empty' }, 'No ban found for ' + search.query + '.'),
         h('div', { className: 'tc-section-pad' }, h(T.Button, { size: 'sm', onClick: function () { setQuery(''); app.actions.clearBanSearch(g.id); } }, 'Clear search')))

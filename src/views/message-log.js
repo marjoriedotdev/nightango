@@ -72,7 +72,7 @@ function MessageLog(p) {
     if (older && older.retry) older.retry();
   }
   var top = !older ? null
-    : older.status === 'pending' ? h(SkeletonRows, { key: 'top', count: 6, avatar: 36, twoLines: true, label: 'Loading messages' })
+    : older.status === 'pending' ? h(SkeletonRows, { key: 'top', count: 6, avatar: 32, lines: ['body', 'body'], label: 'Loading messages' })
     : older.status === 'start' ? h('div', { key: 'top', className: 'ev' }, h(T.Icon, { name: 'info', size: 14 }), older.text)
     : h('div', { key: 'top', ref: sentinelRef, className: 'ev history-more' }, older.loading ? h(T.Spinner, { label: 'Loading earlier messages' }) : null);
   return h(Frag, null,

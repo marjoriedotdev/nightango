@@ -44,7 +44,7 @@ function DMView(p) {
           return h('button', { key: t[0], type: 'button', className: 'chip', 'aria-pressed': String(tab === t[0]), onClick: function () { setTab(t[0]); } }, t[1]);
         }))),
     h('div', { ref: scrollRef, className: 'scroll', style: { padding: '0 8px 12px' } },
-      loading ? h(SkeletonRows, { count: 5, avatar: 28, twoLines: true, label: 'Loading conversations' }) : h(Frag, null,
+      loading ? h(ConvSkeletons, { count: 5, label: 'Loading conversations' }) : h(Frag, null,
         shown.length ? shown.slice(0, batch.limit).map(function (n) { return h(ChatRow, { key: n, name: n, user: userOf(s, n), convo: s.dms[n], me: s.me, active: n === id, beside: wide && !!id && n !== id && !isPaneOpen(s, 'dm', n) }); }) : h('p', { className: 'pal-empty' }, q ? 'No conversation matches.' : 'No conversations yet.'),
         batch.sentinel,
         term.length >= DM_SEARCH_MIN ? h(DmSearchHits, { found: found }) : null))));
@@ -412,7 +412,7 @@ function personRow(n, u, c, me, onClick, active, draft) {
       presenceSince(u) ? h(PresenceTime, { user: u }) : null,
       u.favorite ? h(T.Icon, { name: 'star', size: 14, label: 'Favorite', className: 'conv-fav' }) : null,
       personMetaLine(n, u),
-      c ? h('span', { className: 'conv-prev', dir: 'auto' }, draft ? h(Frag, null, h(DraftMark), h('span', { className: 'tc-sr' }, ': ')) : null, last ? h(Frag, null, ownLabel(last.from === me), bidiText(messagePreview(last), null, !!last.premium)) : 'No messages yet') : null,
+      h('span', { className: 'conv-prev', dir: 'auto' }, draft ? h(Frag, null, h(DraftMark), h('span', { className: 'tc-sr' }, ': ')) : null, last ? h(Frag, null, ownLabel(last.from === me), bidiText(messagePreview(last), null, !!last.premium)) : 'No messages yet'),
       c ? h(T.CountBadge, { count: c.unread }) : null));
 }
 
@@ -562,7 +562,7 @@ function FriendsList(p) {
         id: 'add-friend', label: 'Add a friend', placeholder: 'Username', value: name, error: err || undefined, autoComplete: 'off', onChange: function (e) { setName(e.target.value); setErr(''); },
         action: h(T.Button, { type: 'submit', disabled: !!request.pending }, request.pending ? 'Adding' : 'Add')
       })),
-    h('div', { className: 'scroll', style: { padding: '0 8px 12px' } }, LIVE && !s.friendsLoaded ? h(SkeletonRows, { count: 5, avatar: 28, twoLines: true, label: 'Loading friends' })
+    h('div', { className: 'scroll', style: { padding: '0 8px 12px' } }, LIVE && !s.friendsLoaded ? h(ConvSkeletons, { count: 5, heading: true, label: 'Loading friends' })
       : friends.length
       ? h(Frag, null, section('Online', on), section('Offline', off))
       : h('p', { className: 'pal-empty' }, 'No friends yet. Add someone by username, or from their profile.')));

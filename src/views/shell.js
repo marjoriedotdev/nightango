@@ -167,9 +167,9 @@ function Sidebar(p) {
       h(T.NavItem, { icon: 'search', label: 'Meet people', active: r.view === 'dm' && r.tab === 'meet', onClick: function () { app.nav({ view: 'dm', id: null, tab: 'meet' }); } }),
       h(T.NavItem, { icon: 'at-sign', label: 'Mentions', active: r.view === 'mentions', onClick: function () { app.nav({ view: 'mentions' }); } }),
       favs.length || favPeople.length ? section('favorites', 'Favorites', favs.map(groupItem).concat(favPeople.map(dmItem))) : null,
-      groupsLoading || rest.length || !joined.length ? section('groups', 'Groups', groupsLoading ? h(SkeletonRows, { count: 3, avatar: 22, square: true, label: 'Loading groups' })
+      groupsLoading || rest.length || !joined.length ? section('groups', 'Groups', groupsLoading ? h(SkeletonRows, { count: 3, avatar: 20, square: true, label: 'Loading groups' })
         : rest.length ? rest.map(groupItem) : h('p', { className: 'pal-empty' }, space ? 'No group in ' + space.name + '. Add one from its menu, Spaces…' : 'Join a group from Discover.')) : null,
-      pmsLoading || dmNames.length || !favPeople.length ? section('dms', 'Private messages', pmsLoading ? h(SkeletonRows, { count: 3, avatar: 22, label: 'Loading private messages' })
+      pmsLoading || dmNames.length || !favPeople.length ? section('dms', 'Private messages', pmsLoading ? h(SkeletonRows, { count: 3, avatar: 20, label: 'Loading private messages' })
         : dmNames.length ? dmNames.map(dmItem) : h('p', { className: 'pal-empty' }, space ? 'No private message in ' + space.name + '.' : 'No conversations yet.')) : null),
     h('div', { className: 'me' },
       h(MenuButton, {
