@@ -220,12 +220,15 @@
     // Capped: past 22px the dot outweighs the face, and it moves in to stay on the edge of the disc.
     var dot = Math.min(22, Math.max(11, Math.round(size * 0.34)));
     var inset = size * 0.34 > 22 ? Math.round(size * 0.146 - dot / 2) : -2;
-    var failed = React.useState(0)[1];
+    var fails = React.useState(0), failed = fails[1];
     var fade = React.useState(null), fadedSrc = fade[0], setFadedSrc = fade[1];
     var src = props.src && !brokenAvatars[props.src] ? props.src : null;
-    var style = Object.assign({ width: size, height: size, background: props.color || avatarColor(props.name), fontSize: Math.round(size * (props.square ? 0.45 : 0.36)), '--dot': dot + 'px' }, props.ring ? { '--presence-ring': props.ring } : null, props.style);
+    // A picture on its way keeps the skeleton look, so the initials never flash between the skeleton and the picture.
+    var wait = src && !loadedAvatars[src];
+    var style = Object.assign({ width: size, height: size, background: src ? 'var(--selected)' : props.color || avatarColor(props.name), fontSize: Math.round(size * (props.square ? 0.45 : 0.36)), '--dot': dot + 'px' }, props.ring ? { '--presence-ring': props.ring } : null, props.style);
     return h('span', { className: cx('tc-avatar', props.square && 'tc-avatar-square'), style: style, 'aria-hidden': 'true' },
-      props.square ? String(props.name || '?').charAt(0).toUpperCase() : initials(props.name),
+      src ? null : h('span', { className: fails[0] ? 'tc-fade-in' : undefined }, props.square ? String(props.name || '?').charAt(0).toUpperCase() : initials(props.name)),
+      wait ? h('span', { className: 'tc-avatar-skel' }) : null,
       src ? h('img', { className: cx('tc-avatar-img', fadedSrc === src ? 'tc-fade-in' : !loadedAvatars[src] && 'tc-avatar-img-wait'), src: src, alt: '', loading: 'lazy', decoding: 'async', draggable: false, referrerPolicy: props.referrerPolicy,
         onLoad: function (e) { loadedAvatars[src] = true; if (e.currentTarget.classList.contains('tc-avatar-img-wait')) setFadedSrc(src); if (props.onLoad) props.onLoad(); },
         onError: function () { brokenAvatars[src] = true; failed(function (n) { return n + 1; }); } }) : null,
