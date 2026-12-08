@@ -176,13 +176,15 @@ label.tc-row{cursor:pointer}
 .tc-send:disabled{background:var(--selected);color:var(--text-3);box-shadow:none;cursor:not-allowed}
 .tc-send:not(:disabled):hover{transform:scale(1.06)}
 
-.tc-skeleton{display:inline-block;flex:none;max-width:100%;vertical-align:middle;border-radius:var(--radius-sm);background:var(--selected) linear-gradient(90deg,transparent 25%,var(--thumb) 50%,transparent 75%) no-repeat;background-size:200% 100%;background-position:150% 0;animation:tc-shimmer 1.6s ease-in-out infinite}
+/* One sweep across the window for every skeleton, so the rows shimmer in step: the fixed ::after is cut by clip-path, which overflow:hidden would not do. */
+.tc-skeleton{display:inline-block;flex:none;max-width:100%;vertical-align:middle;border-radius:var(--radius-sm);background:var(--selected);clip-path:border-box}
+.tc-skeleton::after{content:"";position:fixed;left:0;inset-block:0;width:30vw;background:linear-gradient(90deg,transparent,var(--thumb),transparent);animation:tc-shimmer 1.8s ease-in-out infinite}
 .tc-skeleton-circle{border-radius:var(--radius-full)}
-@keyframes tc-shimmer{to{background-position:-50% 0}}
+@keyframes tc-shimmer{from{transform:translateX(135vw)}to{transform:translateX(-65vw)}}
 .tc-spinner{display:inline-flex;flex:none;vertical-align:middle;animation:tc-spin .8s linear infinite}
 @keyframes tc-spin{to{transform:rotate(360deg)}}
 .tc-fade-in{animation:tc-fade-in var(--duration-base) var(--ease-out)}
 @keyframes tc-fade-in{from{opacity:0}}
-@media (prefers-reduced-motion: reduce){.tc-skeleton,.tc-spinner,.tc-fade-in{animation:none}.tc-skeleton{background-image:none}}
+@media (prefers-reduced-motion: reduce){.tc-spinner,.tc-fade-in{animation:none}.tc-skeleton::after{content:none}}
 /* Touch: the main targets reach size-touch. */
 @media (pointer:coarse){.tc-btn{min-height:var(--size-touch)}.tc-ib{min-width:var(--size-touch);min-height:var(--size-touch)}.tc-nav{height:var(--size-touch)}.tc-send{width:var(--size-touch);height:var(--size-touch)}.tc-seg button{height:36px}.tc-msg-actions .tc-ib{min-width:36px;min-height:36px}.tc-ib-count{top:2px;right:0}}
