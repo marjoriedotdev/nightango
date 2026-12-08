@@ -78,7 +78,7 @@ async function suite(userscript) {
   await wait(20);
   const skin = a.d.getElementById('torch-skin-login');
   step('sign-in screen skinned in the new document, without loading anything',
-    !!skin && skin.parentNode === a.d.head && /\.login/.test(skin.textContent) && !/url\(|@import/.test(skin.textContent) && !!a.d.getElementById('torch-skin-fonts'));
+    !!skin && skin.parentNode === a.d.head && /\.login/.test(skin.textContent) && !/url\((?!["']?data:image\/)|@import/.test(skin.textContent) && !!a.d.getElementById('torch-skin-fonts'));
   fakeBetterChatango(a.w);
   await wait(700);
   const host = a.d.getElementById('torch-skin');

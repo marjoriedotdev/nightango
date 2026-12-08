@@ -200,8 +200,8 @@ function offScaleSpacing(css) {
 function loginCss(tokens, login) {
   const chosen = (theme) => `body:has(> #torch-skin[data-theme="${theme}"]) > .login`;
   const css = themeRules(tokens, '.login', '.login', chosen('light'), chosen('dark')) + login;
-  // This stylesheet sits next to the password field: it must load nothing.
-  if (/url\(|@import/i.test(css)) throw new Error('The sign-in screen stylesheet must not load a resource.');
+  // This stylesheet sits next to the password field: it must load nothing. An embedded picture (data:image) loads nothing.
+  if (/url\((?!["']?data:image\/)|@import/i.test(css)) throw new Error('The sign-in screen stylesheet must not load a resource.');
   return css;
 }
 
