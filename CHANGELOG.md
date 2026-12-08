@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.43.1] - 2026-12-08
+
+### Fixed
+
+- A profile picture no longer shows the initials while it loads: the placeholder stays until the picture fades in, and the initials appear only for an account without a picture.
+
 ## [0.43.0] - 2026-12-08
 
 ### Added
