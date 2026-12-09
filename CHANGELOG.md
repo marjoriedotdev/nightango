@@ -2,6 +2,13 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.44.0] - 2026-12-08
+
+### Changed
+
+- The dark part of the moon is the same moon under a veil, so its seas and craters still show, even at new moon.
+- At dawn the moon shows its seas and craters too, and its dark part takes a pale lilac veil.
+
 ## [0.43.2] - 2026-12-08
 
 ### Fixed

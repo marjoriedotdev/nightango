@@ -308,9 +308,6 @@
   function moonInfo(phase) {
     return { phase: phase, lit: (1 - Math.cos(2 * Math.PI * phase)) / 2, name: MOON_NAMES[Math.round(phase * 8) % 8] };
   }
-  function moonPath(phase, r) {
-    return litPath(Math.cos(2 * Math.PI * phase), phase < 0.5, r);
-  }
   // Lit part of a disc of radius r: the limb on one side, then the terminator, a half ellipse k wide (1 at new moon, -1 at full moon).
   function litPath(k, waxing, r) {
     var edge = waxing ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
@@ -349,33 +346,35 @@
   }
 
   function Moon(props) {
-    var size = props.size || 16, m = props.phase == null ? moonPhase(props.date) : moonInfo(props.phase), lit = moonPath(m.phase, 10);
+    var size = props.size || 16, m = props.phase == null ? moonPhase(props.date) : moonInfo(props.phase);
     var label = props.label === true ? m.name + ', ' + Math.round(m.lit * 100) + '% lit' : props.label;
     var k = Math.cos(2 * Math.PI * m.phase), waxing = m.phase < 0.5, own = !!props.standalone;
     // The colons of useId do not work inside url(#…).
     var id = 'tc-moon-' + React.useId().replace(/[^\w-]/g, '');
     // standalone: the masks are in the moon itself, for a moon serialized out of the page such as the tab icon.
     var p = own ? id + 'p' : size >= MOON_FINE ? 'tc-moon-L' : 'tc-moon-S';
-    // Night falls slowly at the terminator: the dark side reaches a little into the lit side, blurred, fainter on a thin crescent. None on a full disc.
-    var dusk = m.lit > 0.97 ? null : h('path', { className: 'tc-moon-dusk', d: litPath(-Math.min(1, k + 0.14), !waxing, 10), filter: 'url(#' + id + 'd)', opacity: Math.min(1, 0.25 + m.lit * 1.5).toFixed(2) });
+    // The night is one veil over the whole moon, cut by a mask: its dark side, and a blurred band at three quarters of the veil that reaches a little into the lit side. Two painted layers would darken where they overlap.
+    var night = m.lit > 0.995 ? null : h('mask', { id: id + 'n', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 20, height: 20 },
+      h('path', { d: litPath(-Math.min(1, k + 0.14), !waxing, 10), fill: '#fff', opacity: 0.75, filter: 'url(#' + id + 'd)' }),
+      h('path', { d: litPath(-k, !waxing, 10), fill: '#fff' }));
     // A ref runs at commit like a layout effect, so the masks are there before the first paint, and it does not warn in a server render. Without them a moon is covered by its seas.
     return h('svg', { ref: own ? undefined : moonDefs, className: cx('tc-moon', props.className), width: size, height: size, viewBox: '0 0 20 20', style: props.style,
       role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true' },
       h('defs', null,
         h('linearGradient', { id: id + 'g', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'tc-moon-top' }), h('stop', { offset: 1, className: 'tc-moon-bottom' })),
         h('radialGradient', { id: id + 'l', cx: 0.47, cy: 0.45, r: 0.56 }, h('stop', { offset: 0.62, className: 'tc-moon-limb', stopOpacity: 0 }), h('stop', { offset: 1, className: 'tc-moon-limb' })),
-        h('clipPath', { id: id + 'c' }, h('path', { d: lit })),
-        dusk ? h('filter', { id: id + 'd', filterUnits: 'userSpaceOnUse', x: -4, y: -4, width: 28, height: 28 }, h('feGaussianBlur', { stdDeviation: 1.1 })) : null),
+        h('clipPath', { id: id + 'c' }, h('circle', { cx: 10, cy: 10, r: 10 })),
+        night ? h('filter', { id: id + 'd', filterUnits: 'userSpaceOnUse', x: -4, y: -4, width: 28, height: 28 }, h('feGaussianBlur', { stdDeviation: 1.1 })) : null,
+        night),
       own ? h('defs', { dangerouslySetInnerHTML: { __html: moonMasks(p, MOON_RELIEF_SMALL) } }) : null,
-      h('circle', { className: 'tc-moon-shade', cx: 10, cy: 10, r: 10 }),
-      h('path', { className: 'tc-moon-lit', d: lit, fill: 'url(#' + id + 'g)' }),
       h('g', { clipPath: 'url(#' + id + 'c)' },
+        h('rect', { width: 20, height: 20, fill: 'url(#' + id + 'g)' }),
         h('g', { className: 'tc-moon-face' },
           h('rect', { className: 'tc-moon-maria', width: 20, height: 20, mask: 'url(#' + p + 's)' }),
           h('rect', { className: 'tc-moon-maria', width: 20, height: 20, mask: 'url(#' + p + 'd)', opacity: 0.6 }),
           h('rect', { className: 'tc-moon-crater', width: 20, height: 20, mask: 'url(#' + p + 'b)' })),
-        dusk,
-        h('circle', { cx: 10, cy: 10, r: 10, fill: 'url(#' + id + 'l)' })));
+        h('rect', { width: 20, height: 20, fill: 'url(#' + id + 'l)' }),
+        night ? h('rect', { className: 'tc-moon-night', width: 20, height: 20, mask: 'url(#' + id + 'n)' }) : null));
   }
 
   function DayDivider(props) {

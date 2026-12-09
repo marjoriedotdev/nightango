@@ -76,13 +76,12 @@ select.tc-input{appearance:none;-webkit-appearance:none;padding:0 var(--space-6)
 .tc-presence-offline{box-shadow:inset 0 0 0 1.6px var(--status-offline)}
 
 .tc-moon{flex:none;display:inline-block;vertical-align:middle}
-.tc-moon-shade{fill:var(--moon-shade)}
+.tc-moon-night{fill:var(--moon-night)}
 .tc-moon-top{stop-color:var(--moon-lit-top)}
 .tc-moon-bottom{stop-color:var(--moon-lit-bottom)}
 .tc-moon-maria{fill:var(--moon-maria)}
 .tc-moon-crater{fill:var(--moon-crater)}
 .tc-moon-limb{stop-color:var(--moon-limb)}
-.tc-moon-dusk{fill:var(--moon-limb)}
 
 .tc-nav{display:flex;flex:none;align-items:center;gap:var(--space-2);width:100%;height:var(--size-row);padding:0 var(--space-2);border:0;border-radius:var(--radius-md);background:none;color:var(--text-2);font:400 var(--font-size-control) var(--font-sans);text-align:left;text-decoration:none;cursor:pointer;transition:background-color var(--duration-base) var(--ease-out),color var(--duration-base) var(--ease-out)}
 .tc-nav:hover{background:var(--hover);color:var(--text)}

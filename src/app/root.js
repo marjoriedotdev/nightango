@@ -194,7 +194,7 @@ function useTabTitle(state) {
 }
 
 // Moon classes of Torch.Moon and the paint each one sets, copied as attributes: a tab icon sees no stylesheet.
-var MOON_PAINT = { 'tc-moon-shade': 'fill', 'tc-moon-maria': 'fill', 'tc-moon-crater': 'fill', 'tc-moon-dusk': 'fill', 'tc-moon-top': 'stop-color', 'tc-moon-bottom': 'stop-color', 'tc-moon-limb': 'stop-color' };
+var MOON_PAINT = { 'tc-moon-night': 'fill', 'tc-moon-maria': 'fill', 'tc-moon-crater': 'fill', 'tc-moon-top': 'stop-color', 'tc-moon-bottom': 'stop-color', 'tc-moon-limb': 'stop-color' };
 /**
  * Draws a full moon on the canvas as the tab icon, with an accent dot while mentions or private messages are unread.
  * @param {Object} state Application state.
