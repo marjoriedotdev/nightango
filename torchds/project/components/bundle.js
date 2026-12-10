@@ -354,27 +354,30 @@
     // standalone: the masks are in the moon itself, for a moon serialized out of the page such as the tab icon.
     var p = own ? id + 'p' : size >= MOON_FINE ? 'tc-moon-L' : 'tc-moon-S';
     // The night is one veil over the whole moon, cut by a mask: its dark side, and a blurred band at three quarters of the veil that reaches a little into the lit side. Two painted layers would darken where they overlap.
-    var night = m.lit > 0.995 ? null : h('mask', { id: id + 'n', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 20, height: 20 },
+    var night = m.lit > 0.995 ? null : h('mask', { id: id + 'n', maskUnits: 'userSpaceOnUse', x: -1, y: -1, width: 22, height: 22 },
       h('path', { d: litPath(-Math.min(1, k + 0.14), !waxing, 10), fill: '#fff', opacity: 0.75, filter: 'url(#' + id + 'd)' }),
-      h('path', { d: litPath(-k, !waxing, 10), fill: '#fff' }));
+      h('path', { d: litPath(-k, !waxing, 10), fill: '#fff' }),
+      // The veil goes past the dark limb: on the edge of the disc, two antialiased edges let a thread of the lit side through.
+      h('path', { d: 'M10 0A10 10 0 0 ' + (waxing ? 0 : 1) + ' 10 20V21A11 11 0 0 ' + (waxing ? 1 : 0) + ' 10 -1Z', fill: '#fff' }));
     // A ref runs at commit like a layout effect, so the masks are there before the first paint, and it does not warn in a server render. Without them a moon is covered by its seas.
     return h('svg', { ref: own ? undefined : moonDefs, className: cx('tc-moon', props.className), width: size, height: size, viewBox: '0 0 20 20', style: props.style,
       role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true' },
       h('defs', null,
         h('linearGradient', { id: id + 'g', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, className: 'tc-moon-top' }), h('stop', { offset: 1, className: 'tc-moon-bottom' })),
         h('radialGradient', { id: id + 'l', cx: 0.47, cy: 0.45, r: 0.56 }, h('stop', { offset: 0.62, className: 'tc-moon-limb', stopOpacity: 0 }), h('stop', { offset: 1, className: 'tc-moon-limb' })),
-        h('clipPath', { id: id + 'c' }, h('circle', { cx: 10, cy: 10, r: 10 })),
+        h('mask', { id: id + 'c', maskUnits: 'userSpaceOnUse', x: -1, y: -1, width: 22, height: 22 }, h('circle', { cx: 10, cy: 10, r: 10, fill: '#fff' })),
         night ? h('filter', { id: id + 'd', filterUnits: 'userSpaceOnUse', x: -4, y: -4, width: 28, height: 28 }, h('feGaussianBlur', { stdDeviation: 1.1 })) : null,
         night),
       own ? h('defs', { dangerouslySetInnerHTML: { __html: moonMasks(p, MOON_RELIEF_SMALL) } }) : null,
-      h('g', { clipPath: 'url(#' + id + 'c)' },
+      // A mask, not a clip: the disc is cut once its layers are composed. A clip cuts each layer on its own, and the lit side would show at the edge under the night.
+      h('g', { mask: 'url(#' + id + 'c)' },
         h('rect', { width: 20, height: 20, fill: 'url(#' + id + 'g)' }),
         h('g', { className: 'tc-moon-face' },
           h('rect', { className: 'tc-moon-maria', width: 20, height: 20, mask: 'url(#' + p + 's)' }),
           h('rect', { className: 'tc-moon-maria', width: 20, height: 20, mask: 'url(#' + p + 'd)', opacity: 0.6 }),
           h('rect', { className: 'tc-moon-crater', width: 20, height: 20, mask: 'url(#' + p + 'b)' })),
         h('rect', { width: 20, height: 20, fill: 'url(#' + id + 'l)' }),
-        night ? h('rect', { className: 'tc-moon-night', width: 20, height: 20, mask: 'url(#' + id + 'n)' }) : null));
+        night ? h('rect', { className: 'tc-moon-night', x: -1, y: -1, width: 22, height: 22, mask: 'url(#' + id + 'n)' }) : null));
   }
 
   function DayDivider(props) {
