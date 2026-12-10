@@ -2,6 +2,12 @@
 
 Changes in Nightango that you can see, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The build shows these notes in Settings, What's new, and refuses a `@version` without its section.
 
+## [0.44.1] - 2026-12-10
+
+### Fixed
+
+- The moon no longer shows a thin light ring around its dark edge.
+
 ## [0.44.0] - 2026-12-08
 
 ### Changed
