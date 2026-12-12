@@ -19,6 +19,41 @@ Nightango is a Tampermonkey userscript for [st.chatango.com](https://st.chatango
 
 To update, open the file of the new release the same way: Tampermonkey shows its update page. Settings > What's new lists the changes of each version.
 
+## Coming from Chatango
+
+Chatango's own site keeps your private messages in your browser, under your own address, `yourname.chatango.com`. Nightango runs on st.chatango.com and can't see them there. To bring them over, in the browser where you used Chatango:
+
+1. Open `https://yourname.chatango.com/`, with your account name. You don't need to log in: the messages are read from this browser.
+2. Open the browser console: F12 then the Console tab, or on a Mac Cmd+Option+J in Chrome, Cmd+Option+K in Firefox.
+3. The browser asks you to type `allow pasting` first. Only paste code you've read: this script reads your saved messages, saves them to a file and sends nothing. Paste it and press Enter.
+
+   ```js
+   (() => {
+     const name = location.hostname.split('.')[0] + '_history';
+     const open = indexedDB.open(name);
+     // No history in this browser: abort rather than create an empty database.
+     open.onupgradeneeded = () => open.transaction.abort();
+     open.onerror = () => console.log('No Chatango messages saved in this browser for ' + location.hostname + '.');
+     open.onsuccess = () => {
+       const read = open.result.transaction('messages').objectStore('messages').getAll();
+       read.onsuccess = () => {
+         // Messages received while offline are saved as "msgoff:": Nightango imports "msg:" only.
+         const rows = read.result.map(r => Object.assign(r, { data: String(r.data).replace(/^msgoff:/, 'msg:') }));
+         const link = document.createElement('a');
+         link.href = URL.createObjectURL(new Blob([JSON.stringify(rows)], { type: 'application/json' }));
+         link.download = name + '.json';
+         link.click();
+         console.log(rows.length + ' messages saved to ' + link.download + '.');
+       };
+     };
+   })();
+   ```
+
+4. The console tells you how many messages went into `yourname_history.json`, in your downloads.
+5. Log in to Nightango with the same account, then go to Settings > Privacy > Import messages and choose that file. Messages already in Nightango are kept.
+
+Only private messages come over: Chatango doesn't keep group chats in your browser. Messages read in the Chatango phone app stay on the phone.
+
 ## Preview
 
 ![Group chat in the dark and light themes](docs/readme/themes.webp)
